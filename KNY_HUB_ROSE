@@ -14,6 +14,8 @@ local Camera = Workspace.CurrentCamera
 local SCRIPT_NAME = "KNY_HUB"
 local SCRIPT_TAG = "KNY_HUB_ROSES_LANG"
 local DISCORD_URL = "https://discord.gg/vPabD5fM4"
+local KEY_DURATION_SEC = 3 * 60 * 60 -- 3 horas exactas
+local SAVE_FILE = "KNY_HUB_ROSES_KEY_" .. tostring(lp.UserId) .. ".json"
 
 -- Opcional: coloca aquí tu "rbxassetid://..." de rosas/sakura si lo subes a Roblox
 local ROSE_BG_ASSET_ID = ""
@@ -51,6 +53,7 @@ local PinkTheme = {
 	Accent = Color3.fromRGB(251, 182, 217),
 	RoseDeep = Color3.fromRGB(190, 24, 93),
 	RosePetal = Color3.fromRGB(244, 114, 182),
+	RoseSoft = Color3.fromRGB(255, 214, 236),
 	Bg = Color3.fromRGB(22, 10, 18),
 	Panel = Color3.fromRGB(33, 15, 27),
 	Card = Color3.fromRGB(46, 22, 38),
@@ -81,7 +84,7 @@ local function Stroke(obj, col, th, tr)
 	return s
 end
 
--- Crea una flor de rosa estilizada en UI (pétalos en capas + centro)
+-- Crea una flor de rosa estilizada con pétalos rotables
 local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
 	local rose = Instance.new("Frame")
 	rose.Size = UDim2.new(0, sizePx, 0, sizePx)
@@ -90,48 +93,58 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
 	rose.ZIndex = zBase
 	rose.Parent = parent
 
-	local t = trans or 0.35
-	local outer = Instance.new("Frame")
-	outer.Size = UDim2.new(0.92, 0, 0.92, 0)
-	outer.Position = UDim2.new(0.04, 0, 0.04, 0)
-	outer.BackgroundColor3 = PinkTheme.RoseDeep
-	outer.BackgroundTransparency = t
-	outer.BorderSizePixel = 0
-	outer.ZIndex = zBase + 1
-	outer.Parent = rose
-	Round(outer, sizePx * 0.5)
+	local t = trans or 0.32
+	local petals = Instance.new("Frame")
+	petals.Size = UDim2.new(1, 0, 1, 0)
+	petals.BackgroundTransparency = 1
+	petals.ZIndex = zBase + 1
+	petals.Parent = rose
+
+	for i = 0, 5 do
+		local p = Instance.new("Frame")
+		p.Size = UDim2.new(0.46, 0, 0.36, 0)
+		p.Position = UDim2.new(0.5, 0, 0.5, 0)
+		p.AnchorPoint = Vector2.new(0.15, 0.5)
+		p.Rotation = i * 60
+		p.BackgroundColor3 = (i % 2 == 0) and PinkTheme.RoseDeep or PinkTheme.RosePetal
+		p.BackgroundTransparency = t
+		p.BorderSizePixel = 0
+		p.ZIndex = zBase + 1
+		p.Parent = petals
+		Round(p, sizePx * 0.2)
+	end
 
 	local mid = Instance.new("Frame")
-	mid.Size = UDim2.new(0.66, 0, 0.66, 0)
-	mid.Position = UDim2.new(0.17, 0, 0.17, 0)
+	mid.Size = UDim2.new(0.56, 0, 0.56, 0)
+	mid.Position = UDim2.new(0.22, 0, 0.22, 0)
 	mid.BackgroundColor3 = PinkTheme.RosePetal
-	mid.BackgroundTransparency = math.clamp(t - 0.08, 0, 0.9)
+	mid.BackgroundTransparency = math.clamp(t - 0.06, 0, 0.9)
 	mid.BorderSizePixel = 0
 	mid.ZIndex = zBase + 2
 	mid.Parent = rose
-	Round(mid, sizePx * 0.4)
+	Round(mid, sizePx * 0.3)
 
 	local inner = Instance.new("Frame")
-	inner.Size = UDim2.new(0.38, 0, 0.38, 0)
-	inner.Position = UDim2.new(0.31, 0, 0.31, 0)
+	inner.Size = UDim2.new(0.32, 0, 0.32, 0)
+	inner.Position = UDim2.new(0.34, 0, 0.34, 0)
 	inner.BackgroundColor3 = PinkTheme.Main
-	inner.BackgroundTransparency = math.clamp(t - 0.12, 0, 0.9)
+	inner.BackgroundTransparency = math.clamp(t - 0.1, 0, 0.9)
 	inner.BorderSizePixel = 0
 	inner.ZIndex = zBase + 3
 	inner.Parent = rose
-	Round(inner, sizePx * 0.25)
+	Round(inner, sizePx * 0.2)
 
 	local core = Instance.new("Frame")
-	core.Size = UDim2.new(0.16, 0, 0.16, 0)
-	core.Position = UDim2.new(0.42, 0, 0.42, 0)
-	core.BackgroundColor3 = PinkTheme.Accent
-	core.BackgroundTransparency = math.clamp(t - 0.15, 0, 0.9)
+	core.Size = UDim2.new(0.14, 0, 0.14, 0)
+	core.Position = UDim2.new(0.43, 0, 0.43, 0)
+	core.BackgroundColor3 = PinkTheme.RoseSoft
+	core.BackgroundTransparency = math.clamp(t - 0.14, 0, 0.9)
 	core.BorderSizePixel = 0
 	core.ZIndex = zBase + 4
 	core.Parent = rose
 	Round(core, sizePx * 0.1)
 
-	return rose
+	return rose, petals
 end
 
 -- Logo emblemático KNY_HUB reutilizable (carga + menú)
@@ -146,7 +159,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	local halo = Instance.new("Frame")
 	halo.Size = UDim2.new(1, 0, 1, 0)
 	halo.BackgroundColor3 = PinkTheme.RoseDeep
-	halo.BackgroundTransparency = 0.25
+	halo.BackgroundTransparency = 0.22
 	halo.BorderSizePixel = 0
 	halo.ZIndex = zBase
 	halo.Parent = holder
@@ -189,6 +202,88 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	lbl.Parent = badge
 
 	return holder, orbit, badge, lbl
+end
+
+-- =========================
+-- PERSISTENCIA DE KEY POR 3 HORAS (SIN REINICIARSE AL SALIR)
+-- =========================
+local function FormatHMS(sec)
+	sec = math.max(0, math.floor(sec))
+	local h = math.floor(sec / 3600)
+	local m = math.floor((sec % 3600) / 60)
+	local s = sec % 60
+	return string.format("%02d:%02d:%02d", h, m, s)
+end
+
+local function ReadSavedExpiry()
+	local now = os.time()
+	local bestExp = 0
+
+	-- 1) Archivo local del executor (persiste entre partidas/rejoins)
+	pcall(function()
+		if isfile and readfile and isfile(SAVE_FILE) then
+			local raw = readfile(SAVE_FILE)
+			local expNum = tonumber(string.match(tostring(raw), '"expires"%s*:%s*(%d+)')) or tonumber(raw)
+			if expNum and expNum > bestExp then
+				bestExp = expNum
+			end
+		end
+	end)
+
+	-- 2) Entorno global del executor (persiste al reejecutar el script)
+	pcall(function()
+		local env = getgenv and getgenv() or _G
+		if env and type(env.KNY_HUB_ROSE_EXPIRY) == "number" and env.KNY_HUB_ROSE_EXPIRY > bestExp then
+			bestExp = env.KNY_HUB_ROSE_EXPIRY
+		end
+	end)
+
+	-- 3) Atributo en LocalPlayer
+	pcall(function()
+		local attr = lp:GetAttribute("KNY_HUB_RoseExpiry")
+		if type(attr) == "number" and attr > bestExp then
+			bestExp = attr
+		end
+	end)
+
+	if bestExp > now then
+		return bestExp
+	end
+	return nil
+end
+
+local function SaveKeyExpiry(expiryTimestamp)
+	pcall(function()
+		if writefile then
+			writefile(SAVE_FILE, string.format('{"expires":%d}', math.floor(expiryTimestamp)))
+		end
+	end)
+	pcall(function()
+		local env = getgenv and getgenv() or _G
+		if env then
+			env.KNY_HUB_ROSE_EXPIRY = math.floor(expiryTimestamp)
+		end
+	end)
+	pcall(function()
+		lp:SetAttribute("KNY_HUB_RoseExpiry", math.floor(expiryTimestamp))
+	end)
+end
+
+local function ClearKeyExpiry()
+	pcall(function()
+		if delfile and isfile and isfile(SAVE_FILE) then
+			delfile(SAVE_FILE)
+		end
+	end)
+	pcall(function()
+		local env = getgenv and getgenv() or _G
+		if env then
+			env.KNY_HUB_ROSE_EXPIRY = nil
+		end
+	end)
+	pcall(function()
+		lp:SetAttribute("KNY_HUB_RoseExpiry", nil)
+	end)
 end
 
 -- =========================
@@ -361,10 +456,10 @@ LoadScrim.BorderSizePixel = 0
 LoadScrim.ZIndex = 122
 LoadScrim.Parent = LoadScreen
 
-local rLoad1 = BuildRoseFlower(LoadScreen, 96, 0.14, 0.24, 123, 0.26)
-local rLoad2 = BuildRoseFlower(LoadScreen, 112, 0.86, 0.26, 123, 0.24)
-local rLoad3 = BuildRoseFlower(LoadScreen, 104, 0.18, 0.78, 123, 0.26)
-local rLoad4 = BuildRoseFlower(LoadScreen, 92, 0.84, 0.76, 123, 0.28)
+local rLoad1, pLoad1 = BuildRoseFlower(LoadScreen, 98, 0.14, 0.24, 123, 0.25)
+local rLoad2, pLoad2 = BuildRoseFlower(LoadScreen, 114, 0.86, 0.26, 123, 0.23)
+local rLoad3, pLoad3 = BuildRoseFlower(LoadScreen, 106, 0.18, 0.78, 123, 0.25)
+local rLoad4, pLoad4 = BuildRoseFlower(LoadScreen, 94, 0.84, 0.76, 123, 0.27)
 
 local _, LoadOrbit, _, LoadBadge = BuildKnyLogo(
 	LoadScreen,
@@ -479,12 +574,12 @@ LSub.BackgroundTransparency = 1
 LSub.Font = Enum.Font.GothamBold
 LSub.TextSize = 9
 LSub.TextColor3 = TxtRead
-LSub.Text = "100 TOQUES (<45s) + PIN • AUTOCOMPLETA & QUEMA KEY"
+LSub.Text = "KEY ACTIVA POR 3 HORAS • 100 TOQUES (<45s) + PIN"
 LSub.ZIndex = 126
 LSub.Parent = LoadBox
 
 -- =========================
--- SISTEMA DE KEY: 100 TOQUES (<45s) + PIN + AUTOCOMPLETAR KEY + QUEMAR KEY
+-- SISTEMA DE KEY: 100 TOQUES (<45s) + PIN + AUTOCOMPLETAR + QUEMAR + 3H PERSISTENTES
 -- =========================
 local KeyAuth = {
 	TargetTaps = 100,
@@ -497,7 +592,8 @@ local KeyAuth = {
 	KeyCode = "",
 	AutoDone = false,
 	Burned = {},
-	Unlocked = false
+	Unlocked = false,
+	ExpiryTime = ReadSavedExpiry()
 }
 
 local function GenerateOneTimeKey()
@@ -543,7 +639,7 @@ KPre.Font = Enum.Font.GothamBold
 KPre.TextSize = 9
 KPre.TextColor3 = PinkTheme.Accent
 KPre.TextXAlignment = Enum.TextXAlignment.Left
-KPre.Text = "KNY_HUB • 100 TOQUES (<45s) • PIN • QUEMA KEY"
+KPre.Text = "KNY_HUB • KEY DURA 3 HORAS • 100 TOQUES + PIN"
 KPre.ZIndex = 41
 KPre.Parent = KeyPanel
 
@@ -622,7 +718,7 @@ ValidateBtn.BackgroundColor3 = PinkTheme.Main
 ValidateBtn.Font = Enum.Font.GothamBlack
 ValidateBtn.TextSize = 12
 ValidateBtn.TextColor3 = TxtSharp
-ValidateBtn.Text = "VALIDAR Y QUEMAR KEY"
+ValidateBtn.Text = "VALIDAR Y QUEMAR KEY (3H)"
 ValidateBtn.ZIndex = 41
 ValidateBtn.Parent = KeyPanel
 Round(ValidateBtn, 9)
@@ -635,7 +731,7 @@ KFoot.Font = Enum.Font.GothamBold
 KFoot.TextSize = 9
 KFoot.TextColor3 = TxtRead
 KFoot.TextWrapped = true
-KFoot.Text = "Haz 100 toques en <45s + escribe el PIN -> se autocompleta la Key -> toca VALIDAR para quemarla."
+KFoot.Text = "Al validar, tu Key queda activa por 3 horas aunque salgas o reejecutes el script."
 KFoot.ZIndex = 41
 KFoot.Parent = KeyPanel
 
@@ -805,23 +901,27 @@ LangClose.MouseButton1Click:Connect(function()
 end)
 
 -- =========================
--- BOTONES FLOTANTES + VENTANA PRINCIPAL KNY_HUB
+-- BOTÓN FLOTANTE HERMOSO Y ANIMADO: SOLO KNY_HUB + ROSAS
 -- =========================
 local FloatMain = Instance.new("TextButton")
-FloatMain.Size = UDim2.new(0, 118, 0, 36)
+FloatMain.Size = UDim2.new(0, 134, 0, 42)
 FloatMain.Position = UDim2.new(0.04, 0, 0.2, 0)
 FloatMain.BackgroundColor3 = PinkTheme.Panel
+FloatMain.BackgroundTransparency = 0.05
 FloatMain.Font = Enum.Font.GothamBlack
-FloatMain.TextSize = 11
+FloatMain.TextSize = 12
 FloatMain.TextColor3 = TxtSharp
-FloatMain.Text = "✿ KNY_HUB"
+FloatMain.Text = "KNY_HUB"
 FloatMain.Visible = false
 FloatMain.Active = true
 FloatMain.Draggable = true
 FloatMain.ZIndex = 45
 FloatMain.Parent = ScreenGui
-Round(FloatMain, 10)
-Stroke(FloatMain, PinkTheme.Accent, 1.6, 0)
+Round(FloatMain, 14)
+local FloatStroke = Stroke(FloatMain, PinkTheme.Accent, 2, 0)
+
+local _, fRoseLeft = BuildRoseFlower(FloatMain, 30, 0.14, 0.5, 46, 0.12)
+local _, fRoseRight = BuildRoseFlower(FloatMain, 30, 0.86, 0.5, 46, 0.12)
 
 local FloatAim = Instance.new("TextButton")
 FloatAim.Size = UDim2.new(0, 98, 0, 36)
@@ -839,6 +939,9 @@ FloatAim.Parent = ScreenGui
 Round(FloatAim, 10)
 Stroke(FloatAim, PinkTheme.Accent, 1.5, 0)
 
+-- =========================
+-- VENTANA PRINCIPAL KNY_HUB
+-- =========================
 local Win = Instance.new("Frame")
 Win.Size = UDim2.new(0, 422, 0, 344)
 Win.Position = UDim2.new(0.5, -211, 0.5, -172)
@@ -920,16 +1023,12 @@ WinSub.Position = UDim2.new(0, 52, 0, 27)
 WinSub.BackgroundTransparency = 1
 WinSub.Font = Enum.Font.GothamBold
 WinSub.TextSize = 9
-WinSub.TextColor3 = PinkTheme.Accent
+WinSub.TextColor3 = ColPin
 WinSub.TextXAlignment = Enum.TextXAlignment.Left
 WinSub.TextTruncate = Enum.TextTruncate.AtEnd
-WinSub.Text = GameTitle .. " • ES"
+WinSub.Text = "Key: 03:00:00 • ES"
 WinSub.ZIndex = 23
 WinSub.Parent = Top
-
-OnLangChange(function(lg)
-	WinSub.Text = GameTitle .. " • " .. lg.code
-end)
 
 local MinBtn = Instance.new("TextButton")
 MinBtn.Size = UDim2.new(0, 28, 0, 24)
@@ -955,7 +1054,6 @@ CloseBtn.ZIndex = 23
 CloseBtn.Parent = Top
 Round(CloseBtn, 7)
 
--- Botón azul de Discord arriba en el menú (opcional, no obliga)
 local DiscordTopBtn = Instance.new("TextButton")
 DiscordTopBtn.Size = UDim2.new(1, -16, 0, 28)
 DiscordTopBtn.Position = UDim2.new(0, 8, 0, 54)
@@ -1301,6 +1399,8 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 		PlaySfx(SndTap)
 		if cb then cb() end
 	end)
+
+	return btn
 end
 
 -- =========================
@@ -1474,7 +1574,6 @@ local pLang = AddTab("IDIOMA", 4)
 local pCrd  = AddTab("CRÉDITOS", 5)
 OpenTab("MOVER")
 
--- Botón azul de Discord de primero en MOVER (opcional)
 AddRichAction(
 	pMove,
 	"DISCORD • COMUNIDAD",
@@ -1519,14 +1618,73 @@ AddRichToggle(pLang, "PRE • SESIÓN", "antiAfk", "Evita inactividad", "mantene
 AddRichAction(pLang, "PRE • CONEXIÓN", "rejoin", "Reconectar partida", "volver a entrar al servidor.", ColPin, function() pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, lp) end) end)
 AddRichAction(pLang, "PRE • LIMPIEZA", "close", "Apagar y borrar GUI", "restaurar valores y cerrar el script.", ColWarn, function() State.InfJump = false State.Noclip = false State.Fly = false State.Spin = false State.Aim = false State.AutoClick = false State.Esp = false RestoreNoclip() ClearEsp() SetBright(false) if Camera then Camera.FieldOfView = 70 end local h = Hum() if h then h.PlatformStand = false end ScreenGui:Destroy() end)
 
+local KeyTimerBtn = AddRichAction(
+	pCrd,
+	"TIEMPO DE KEY (3H)",
+	"Tiempo restante: 03:00:00",
+	"No se reinicia al salir del juego",
+	"ver cuánto falta para sacar otra Key.",
+	ColPin,
+	function()
+		local rem = KeyAuth.ExpiryTime and math.max(0, KeyAuth.ExpiryTime - os.time()) or 0
+		Notify("TIEMPO DE KEY", "Quedan " .. FormatHMS(rem) .. " antes de pedir nueva Key", ColPin)
+	end,
+	true
+)
+
 AddRichAction(pCrd, "PRE • KNY_HUB", "Créditos a Kenny and Ian and Angel", "Equipo oficial del hub", "mostrar los créditos de KNY_HUB.", PinkTheme.Accent, function()
 	Notify("KNY_HUB", "Créditos a Kenny and Ian and Angel", PinkTheme.Accent)
 end, true)
 AddRichAction(pCrd, "PRE • DISCORD", "Copiar Link de Discord", DISCORD_URL, "copiar el servidor oficial de Discord.", TxtSharp, CopyDiscord, true, PinkTheme.DiscordBlue)
 
 -- =========================
--- LÓGICA DE KEY: 100 TOQUES (<45s) + PIN + AUTOCOMPLETAR KEY + QUEMAR KEY
+-- LÓGICA DE KEY: 100 TOQUES (<45s) + PIN + AUTOCOMPLETAR + QUEMAR + 3H
 -- =========================
+local function ActivateHubSession(expTs, isRestored)
+	KeyAuth.ExpiryTime = expTs
+	KeyAuth.Unlocked = true
+	KeyPanel.Visible = false
+	Win.Visible = true
+	FloatMain.Visible = true
+	ApplyStats()
+	local rem = math.max(0, expTs - os.time())
+	if isRestored then
+		Notify("KNY_HUB", "Key activa • Quedan " .. FormatHMS(rem), ColOk)
+	else
+		Notify("KNY_HUB", "Key quemada y guardada por 3h (" .. FormatHMS(rem) .. ")", ColOk)
+	end
+end
+
+local function ExpireKeySession()
+	if not KeyAuth.Unlocked and not KeyAuth.ExpiryTime then return end
+	KeyAuth.Unlocked = false
+	KeyAuth.ExpiryTime = nil
+	ClearKeyExpiry()
+	State.InfJump = false
+	State.Noclip = false
+	State.Fly = false
+	State.Spin = false
+	State.Aim = false
+	State.AutoClick = false
+	RestoreNoclip()
+	local h = Hum()
+	if h then h.PlatformStand = false end
+	Win.Visible = false
+	FloatMain.Visible = false
+	FloatAim.Visible = false
+	GenerateOneTimeKey()
+	PinShow.Text = "PIN DEL SISTEMA:  " .. KeyAuth.PinCode
+	PinInput.PlaceholderText = "Escribe el PIN: " .. KeyAuth.PinCode
+	PinInput.Text = ""
+	KeyAutoBox.Text = ""
+	TapBarFill.Size = UDim2.new(0, 0, 1, 0)
+	TapBtn.BackgroundColor3 = PinkTheme.Card2
+	TapBtn.TextColor3 = TxtSharp
+	TapBtn.Text = "TOCAR AQUÍ: 0 / 100  (45.0s)"
+	KeyPanel.Visible = true
+	Notify("KEY EXPIRADA", "Se cumplieron las 3 horas. Saca una nueva Key.", ColWarn, true)
+end
+
 local function TryCompleteKey()
 	if KeyAuth.AutoDone then return end
 	local pinClean = string.gsub(PinInput.Text, "%s+", "")
@@ -1534,7 +1692,7 @@ local function TryCompleteKey()
 		KeyAuth.AutoDone = true
 		KeyAutoBox.Text = KeyAuth.KeyCode
 		PlaySfx(SndOk)
-		Notify("KEY LISTA", "Ya puedes tocar VALIDAR Y QUEMAR KEY", ColOk)
+		Notify("KEY LISTA", "Ya puedes tocar VALIDAR Y QUEMAR KEY (3H)", ColOk)
 	end
 end
 
@@ -1593,13 +1751,10 @@ ValidateBtn.MouseButton1Click:Connect(function()
 
 	if kClean == KeyAuth.KeyCode then
 		KeyAuth.Burned[kClean] = true
-		KeyAuth.Unlocked = true
-		KeyPanel.Visible = false
+		local expTs = os.time() + KEY_DURATION_SEC
+		SaveKeyExpiry(expTs)
 		PlaySfx(SndOk)
-		Win.Visible = true
-		FloatMain.Visible = true
-		ApplyStats()
-		Notify("KNY_HUB", "Key quemada. ¡Listo para jugar!", ColOk)
+		ActivateHubSession(expTs, false)
 	else
 		Notify("KEY", "La Key no coincide", ColWarn, true)
 	end
@@ -1687,6 +1842,16 @@ end)
 
 task.spawn(function()
 	while ScreenGui and ScreenGui.Parent do
+		if KeyAuth.Unlocked and KeyAuth.ExpiryTime then
+			local rem = KeyAuth.ExpiryTime - os.time()
+			if rem <= 0 then
+				ExpireKeySession()
+			else
+				local fmt = FormatHMS(rem)
+				WinSub.Text = "Key: " .. fmt .. " • " .. CurLang.code
+				KeyTimerBtn.Text = "Tiempo restante: " .. fmt
+			end
+		end
 		if KeyAuth.Unlocked and State.AutoClick then
 			pcall(function()
 				local vim = game:GetService("VirtualInputManager")
@@ -1729,10 +1894,15 @@ RunService.RenderStepped:Connect(function(dt)
 		LoadBadge.Size = UDim2.new(0.78 * pulse, 0, 0.78 * pulse, 0)
 		LoadBadge.Position = UDim2.new((1 - 0.78 * pulse) * 0.5, 0, (1 - 0.78 * pulse) * 0.5, 0)
 
-		rLoad1.Position = UDim2.new(0.14, -48, 0.24 + math.sin(animT * 2.2) * 0.025, -48)
-		rLoad2.Position = UDim2.new(0.86, -56, 0.26 + math.cos(animT * 2.2) * 0.025, -56)
-		rLoad3.Position = UDim2.new(0.18, -52, 0.78 + math.cos(animT * 2.0) * 0.025, -52)
-		rLoad4.Position = UDim2.new(0.84, -46, 0.76 + math.sin(animT * 2.0) * 0.025, -46)
+		pLoad1.Rotation = (pLoad1.Rotation + dt * 28) % 360
+		pLoad2.Rotation = (pLoad2.Rotation - dt * 24) % 360
+		pLoad3.Rotation = (pLoad3.Rotation + dt * 22) % 360
+		pLoad4.Rotation = (pLoad4.Rotation - dt * 26) % 360
+
+		rLoad1.Position = UDim2.new(0.14, -49, 0.24 + math.sin(animT * 2.2) * 0.025, -49)
+		rLoad2.Position = UDim2.new(0.86, -57, 0.26 + math.cos(animT * 2.2) * 0.025, -57)
+		rLoad3.Position = UDim2.new(0.18, -53, 0.78 + math.cos(animT * 2.0) * 0.025, -53)
+		rLoad4.Position = UDim2.new(0.84, -47, 0.76 + math.sin(animT * 2.0) * 0.025, -47)
 
 		loadElapsed += dt
 		local p = math.clamp(loadElapsed / loadDuration, 0, 1)
@@ -1745,22 +1915,33 @@ RunService.RenderStepped:Connect(function(dt)
 		if p < 0.35 then
 			LStatus.Text = "Abriendo jardín de rosas KNY_HUB..."
 		elseif p < 0.7 then
-			LStatus.Text = "Cargando 14 idiomas y funciones..."
+			LStatus.Text = "Verificando llave de 3 horas y 14 idiomas..."
 		else
-			LStatus.Text = "Preparando reto de 100 toques + PIN..."
+			LStatus.Text = "Preparando acceso KNY_HUB..."
 		end
 
 		if p >= 1 then
 			loadDone = true
 			PlaySfx(SndOk)
 			LoadScreen:Destroy()
-			KeyPanel.Visible = true
-			Notify("KNY_HUB", "100 toques en <45s + PIN: " .. KeyAuth.PinCode, ColPin)
+			local savedExp = ReadSavedExpiry()
+			if savedExp then
+				ActivateHubSession(savedExp, true)
+			else
+				KeyPanel.Visible = true
+				Notify("KNY_HUB", "100 toques en <45s + PIN: " .. KeyAuth.PinCode, ColPin)
+			end
 		end
 	end
 
 	if not KeyAuth.Unlocked then return end
 	MenuOrbit.Rotation = (MenuOrbit.Rotation + dt * 140) % 360
+	fRoseLeft.Rotation = (fRoseLeft.Rotation + dt * 45) % 360
+	fRoseRight.Rotation = (fRoseRight.Rotation - dt * 45) % 360
+	FloatMain.Size = UDim2.new(0, 134, 0, 42)
+	local sPulse = 1 + math.sin(animT * 3.2) * 0.03
+	FloatMain.TextSize = 11.5 * sPulse
+	FloatStroke.Transparency = 0.1 + (math.sin(animT * 4) + 1) * 0.12
 
 	local h = Hum()
 	local r = Root()
