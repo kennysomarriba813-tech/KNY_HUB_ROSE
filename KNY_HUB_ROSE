@@ -1,4 +1,4 @@
-local Players = game:GetService("Players")
+ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -313,7 +313,7 @@ local function PlaySfx(s)
 end
 
 -- =========================
--- GUI PRINCIPAL + NOTIFICACIONES MEJORADAS + CÍRCULO FOV
+-- GUI PRINCIPAL + NOTIFICACIONES ESPECIALES + CÍRCULO FOV
 -- =========================
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = SCRIPT_TAG
@@ -322,7 +322,6 @@ ScreenGui.IgnoreGuiInset = true
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = GuiHost
 
--- Círculo FOV del Aim Assist (Rosa por defecto, RGB opcional)
 local FovCircle = Instance.new("Frame")
 FovCircle.Name = "KNY_FOV_CIRCLE"
 FovCircle.Size = UDim2.new(0, 220, 0, 220)
@@ -335,14 +334,14 @@ Round(FovCircle, 999)
 local FovStroke = Stroke(FovCircle, PinkTheme.Main, 2.2, 0.1)
 
 local ToastStack = Instance.new("Frame")
-ToastStack.Size = UDim2.new(0, 316, 1, -24)
-ToastStack.Position = UDim2.new(1, -328, 0, 12)
+ToastStack.Size = UDim2.new(0, 326, 1, -24)
+ToastStack.Position = UDim2.new(1, -338, 0, 12)
 ToastStack.BackgroundTransparency = 1
 ToastStack.ZIndex = 95
 ToastStack.Parent = ScreenGui
 
 local ToastLayout = Instance.new("UIListLayout")
-ToastLayout.Padding = UDim.new(0, 9)
+ToastLayout.Padding = UDim.new(0, 10)
 ToastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 ToastLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 ToastLayout.Parent = ToastStack
@@ -352,46 +351,47 @@ local function Notify(title, msg, col, isErr)
 	local accent = col or PinkTheme.Accent
 
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(1, 0, 0, 72)
-	card.Position = UDim2.new(0.25, 0, 0, 0)
+	card.Size = UDim2.new(1, 0, 0, 76)
+	card.Position = UDim2.new(0.28, 0, 0, 0)
 	card.BackgroundColor3 = PinkTheme.Bg
-	card.BackgroundTransparency = 0.04
+	card.BackgroundTransparency = 0.03
+	card.ClipsDescendants = true
 	card.ZIndex = 96
 	card.Parent = ToastStack
 	Round(card, 14)
-	Stroke(card, accent, 1.8, 0)
+	Stroke(card, accent, 1.9, 0)
 
-	local glow = Instance.new("Frame")
-	glow.Size = UDim2.new(1, 0, 0, 22)
-	glow.BackgroundColor3 = accent
-	glow.BackgroundTransparency = 0.84
-	glow.BorderSizePixel = 0
-	glow.ZIndex = 96
-	glow.Parent = card
-	Round(glow, 14)
+	local topRibbon = Instance.new("Frame")
+	topRibbon.Size = UDim2.new(1, 0, 0, 24)
+	topRibbon.BackgroundColor3 = accent
+	topRibbon.BackgroundTransparency = 0.82
+	topRibbon.BorderSizePixel = 0
+	topRibbon.ZIndex = 96
+	topRibbon.Parent = card
 
 	local bar = Instance.new("Frame")
-	bar.Size = UDim2.new(0, 6, 1, -14)
-	bar.Position = UDim2.new(0, 7, 0, 7)
+	bar.Size = UDim2.new(0, 6, 1, -12)
+	bar.Position = UDim2.new(0, 7, 0, 6)
 	bar.BackgroundColor3 = accent
 	bar.ZIndex = 97
 	bar.Parent = card
 	Round(bar, 4)
 
-	local badge = Instance.new("TextLabel")
-	badge.Size = UDim2.new(0, 52, 0, 16)
-	badge.Position = UDim2.new(1, -60, 0, 6)
-	badge.BackgroundColor3 = PinkTheme.Card
-	badge.Font = Enum.Font.GothamBlack
-	badge.TextSize = 8
-	badge.TextColor3 = accent
-	badge.Text = isErr and "ALERTA" or "KNY ✿"
-	badge.ZIndex = 98
-	badge.Parent = card
-	Round(badge, 6)
+	local roseTag = Instance.new("TextLabel")
+	roseTag.Size = UDim2.new(0, 62, 0, 16)
+	roseTag.Position = UDim2.new(1, -70, 0, 6)
+	roseTag.BackgroundColor3 = PinkTheme.Card
+	roseTag.Font = Enum.Font.GothamBlack
+	roseTag.TextSize = 8
+	roseTag.TextColor3 = accent
+	roseTag.Text = isErr and "✿ ALERTA" or "✿ KNY ROSA"
+	roseTag.ZIndex = 98
+	roseTag.Parent = card
+	Round(roseTag, 6)
+	Stroke(roseTag, accent, 1, 0.35)
 
 	local l1 = Instance.new("TextLabel")
-	l1.Size = UDim2.new(1, -84, 0, 18)
+	l1.Size = UDim2.new(1, -94, 0, 18)
 	l1.Position = UDim2.new(0, 19, 0, 5)
 	l1.BackgroundTransparency = 1
 	l1.Font = Enum.Font.GothamBlack
@@ -399,13 +399,13 @@ local function Notify(title, msg, col, isErr)
 	l1.TextColor3 = accent
 	l1.TextXAlignment = Enum.TextXAlignment.Left
 	l1.TextTruncate = Enum.TextTruncate.AtEnd
-	l1.Text = tostring(title)
+	l1.Text = "✦ " .. tostring(title)
 	l1.ZIndex = 97
 	l1.Parent = card
 
 	local l2 = Instance.new("TextLabel")
-	l2.Size = UDim2.new(1, -28, 0, 38)
-	l2.Position = UDim2.new(0, 19, 0, 25)
+	l2.Size = UDim2.new(1, -28, 0, 36)
+	l2.Position = UDim2.new(0, 19, 0, 26)
 	l2.BackgroundTransparency = 1
 	l2.Font = Enum.Font.GothamBold
 	l2.TextSize = 10
@@ -417,17 +417,38 @@ local function Notify(title, msg, col, isErr)
 	l2.ZIndex = 97
 	l2.Parent = card
 
-	TweenService:Create(card, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	local lifeBg = Instance.new("Frame")
+	lifeBg.Size = UDim2.new(1, -24, 0, 4)
+	lifeBg.Position = UDim2.new(0, 12, 1, -8)
+	lifeBg.BackgroundColor3 = PinkTheme.Card2
+	lifeBg.BorderSizePixel = 0
+	lifeBg.ZIndex = 97
+	lifeBg.Parent = card
+	Round(lifeBg, 2)
+
+	local lifeFill = Instance.new("Frame")
+	lifeFill.Size = UDim2.new(1, 0, 1, 0)
+	lifeFill.BackgroundColor3 = accent
+	lifeFill.BorderSizePixel = 0
+	lifeFill.ZIndex = 98
+	lifeFill.Parent = lifeBg
+	Round(lifeFill, 2)
+
+	TweenService:Create(card, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 		Position = UDim2.new(0, 0, 0, 0)
 	}):Play()
 
-	task.delay(3.5, function()
+	TweenService:Create(lifeFill, TweenInfo.new(3.4, Enum.EasingStyle.Linear), {
+		Size = UDim2.new(0, 0, 1, 0)
+	}):Play()
+
+	task.delay(3.45, function()
 		if card and card.Parent then
-			TweenService:Create(card, TweenInfo.new(0.24), {
+			TweenService:Create(card, TweenInfo.new(0.22), {
 				BackgroundTransparency = 1,
-				Position = UDim2.new(0.2, 0, 0, 0)
+				Position = UDim2.new(0.22, 0, 0, 0)
 			}):Play()
-			task.wait(0.26)
+			task.wait(0.24)
 			if card and card.Parent then card:Destroy() end
 		end
 	end)
@@ -561,7 +582,7 @@ LPct.TextColor3 = ColOk
 LPct.TextXAlignment = Enum.TextXAlignment.Right
 LPct.Text = "0%"
 LPct.ZIndex = 126
-LPct.Parent = LoadBox
+LStatus.Parent = LoadBox
 
 local LTime = Instance.new("TextLabel")
 LTime.Size = UDim2.new(1, -24, 0, 20)
@@ -919,7 +940,7 @@ ExitPrompt.Visible = false
 ExitPrompt.ZIndex = 105
 ExitPrompt.Parent = ScreenGui
 Round(ExitPrompt, 18)
-local ExitStroke = Stroke(ExitPrompt, PinkTheme.Main, 2, 0)
+Stroke(ExitPrompt, PinkTheme.Main, 2, 0)
 
 BuildRoseFlower(ExitPrompt, 76, 0.12, 0.84, 105, 0.35)
 BuildRoseFlower(ExitPrompt, 76, 0.88, 0.84, 105, 0.35)
@@ -1510,7 +1531,7 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 end
 
 -- =========================
--- ESTADO Y FUNCIONES (FOV ROSA/RGB + FPS BOOST REAL + FPS COUNTER + EXTRAS)
+-- ESTADO Y FUNCIONES CORREGIDAS
 -- =========================
 local State = {
 	Speed = 28,
@@ -1541,6 +1562,27 @@ local State = {
 	AntiAfk = true,
 	SavedCF = nil
 }
+
+local SavedAutoRotate = nil
+local function SetSpinBot(on)
+	State.Spin = on
+	local h = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
+	if h then
+		if on then
+			if SavedAutoRotate == nil then
+				SavedAutoRotate = h.AutoRotate
+			end
+			h.AutoRotate = false
+		elseif SavedAutoRotate ~= nil then
+			h.AutoRotate = SavedAutoRotate
+			SavedAutoRotate = nil
+		end
+	end
+end
+
+local function IsMobileClient()
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
 
 local function UpdateFovVisual()
 	local diam = State.FovRadius * 2
@@ -1595,7 +1637,6 @@ local function ApplyStats()
 	Workspace.Gravity = State.LowGrav and 68 or 196.2
 end
 
--- FPS Boost real con restauración limpia
 local SavedDecals = {}
 local SavedEffects = {}
 local OrigGravity = Workspace.Gravity
@@ -1653,7 +1694,6 @@ local function SetFpsBoost(on)
 	end
 end
 
--- Hitbox expander seguro para otros jugadores
 local ExpandedParts = {}
 local function ClearHitboxes()
 	for part, data in pairs(ExpandedParts) do
@@ -1814,7 +1854,10 @@ AddRichToggle(pMove, "PRE • GRAVEDAD", "Gravedad Baja", "Flota más al saltar"
 AddRichToggle(pMove, "PRE • FÍSICA", "noclip", "Cruzar obstáculos", "atravesar paredes y restaurar colisiones.", false, function(v) State.Noclip = v if v then PrepNoclip() else RestoreNoclip() end Notify("NOCLIP", v and "Noclip ON" or "Noclip OFF", PinkTheme.Accent) end)
 AddRichToggle(pMove, "PRE • VUELO", "fly", "Volar con la cámara", "desplazarte por el aire libremente.", false, function(v) State.Fly = v local h = Hum() local r = Root() if h then h.PlatformStand = v end if r then r.AssemblyLinearVelocity = Vector3.zero end if not v then ApplyStats() end Notify("FLY", v and "Fly ON" or "Fly OFF", ColOk) end)
 AddRichStepper(pMove, "PRE • VUELO", "flySpd", "Rapidez en vuelo", "ajustar velocidad mientras vuelas.", State.FlySpeed, 10, 25, 220, function(v) State.FlySpeed = v end)
-AddRichToggle(pMove, "PRE • GIRO", "SpinBot", "Rotación constante", "girar tu personaje continuamente.", false, function(v) State.Spin = v Notify("SPIN", v and "SpinBot ON" or "SpinBot OFF", PinkTheme.Accent) end, true)
+AddRichToggle(pMove, "PRE • GIRO", "SpinBot", "Giro fluido sin trabarse al correr", "girar sin bloquear tu caminar ni correr.", false, function(v)
+	SetSpinBot(v)
+	Notify("SPINBOT", v and "SpinBot fluido ON (sin trabas)" or "SpinBot OFF", PinkTheme.Accent)
+end, true)
 AddRichStepper(pMove, "PRE • GIRO", "Vel. SpinBot", "Rapidez de rotación", "ajustar qué tan rápido gira.", State.SpinSpeed, 4, 4, 45, function(v) State.SpinSpeed = v end, true)
 AddRichStepper(pMove, "PRE • CÁMARA", "FOV Cámara", "Campo de visión", "ampliar o reducir la vista de cámara.", State.FovCam, 5, 55, 115, function(v) State.FovCam = v if Camera then Camera.FieldOfView = v end end, true)
 
@@ -1854,8 +1897,14 @@ AddRichStepper(pAim, "PRE • HITBOX", "Tamaño Hitbox", "Escala del objetivo", 
 	if State.HitboxExp then UpdateHitboxes() end
 end, true)
 
-AddRichToggle(pTp, "PRE • MAPA", "clickTp", "Toque en el suelo", "moverte al punto donde tocas.", false, function(v) State.ClickTp = v Notify("CLICK TP", v and "Click TP ON" or "Click TP OFF", PinkTheme.Accent) end)
-AddRichToggle(pTp, "PRE • TOQUES", "autoClick", "Pulsación automática", "repetir toques automáticamente.", false, function(v) State.AutoClick = v Notify("AUTO CLICK", v and "Auto Click ON" or "Auto Click OFF", ColOk) end)
+AddRichToggle(pTp, "PRE • TOGGLE TP", "clickTp", "ON / OFF • Toque en el suelo", "activar o apagar el teletransporte al tocar.", false, function(v)
+	State.ClickTp = v
+	Notify("TP CLICK", v and "TP Click ON • Toca donde ir" or "TP Click OFF", v and ColOk or ColWarn)
+end)
+AddRichToggle(pTp, "PRE • TOQUES", "autoClick", "Sin cambiar controles a PC", "repetir toques respetando tu control móvil/PC.", false, function(v)
+	State.AutoClick = v
+	Notify("AUTO CLICK", v and "Auto Click ON (control nativo)" or "Auto Click OFF", ColOk)
+end)
 AddRichAction(pTp, "PRE • PUNTO", "savePos", "Marca tu lugar", "guardar tu posición actual.", ColPin, function() local r = Root() if r then State.SavedCF = r.CFrame Notify("PUNTO", "Posición guardada", ColPin) end end)
 AddRichAction(pTp, "PRE • PUNTO", "goPos", "Vuelve a tu punto", "teletransportarte al punto guardado.", ColOk, function() local r = Root() if r and State.SavedCF then r.AssemblyLinearVelocity = Vector3.zero r.CFrame = State.SavedCF Notify("PUNTO", "Teletransportado", ColOk) else Notify("PUNTO", "Sin posición guardada", ColWarn, true) end end)
 AddRichAction(pTp, "PRE • JUGADOR", "tpNear", "Ir con el más cercano", "moverte cerca del jugador más próximo.", PinkTheme.Accent, function() local myR = Root() if not myR then return end local nearR, bestD = nil, math.huge for _, plr in ipairs(Players:GetPlayers()) do if plr ~= lp and plr.Character then local hrp = plr.Character:FindFirstChild("HumanoidRootPart") local h = plr.Character:FindFirstChildOfClass("Humanoid") if hrp and h and h.Health > 0 then local d = (hrp.Position - myR.Position).Magnitude if d < bestD then bestD = d nearR = hrp end end end end if nearR then myR.AssemblyLinearVelocity = Vector3.zero myR.CFrame = nearR.CFrame * CFrame.new(0, 0, -4) Notify("TP", "Movido a " .. math.floor(bestD) .. " studs", ColOk) else Notify("TP", "No hay jugadores", ColWarn, true) end end)
@@ -1927,7 +1976,7 @@ local function ExpireKeySession()
 	State.InfJump = false
 	State.Noclip = false
 	State.Fly = false
-	State.Spin = false
+	SetSpinBot(false)
 	State.Aim = false
 	State.AutoClick = false
 	State.HitboxExp = false
@@ -2042,7 +2091,7 @@ ExitYesBtn.MouseButton1Click:Connect(function()
 	State.LowGrav = false
 	State.Noclip = false
 	State.Fly = false
-	State.Spin = false
+	SetSpinBot(false)
 	State.Aim = false
 	State.AutoClick = false
 	State.HitboxExp = false
@@ -2105,7 +2154,7 @@ UserInputService.InputBegan:Connect(function(inp, gp)
 			if hit then
 				r.AssemblyLinearVelocity = Vector3.zero
 				r.CFrame = CFrame.new(hit.Position + Vector3.new(0, 3, 0))
-				Notify("CLICK TP", "Movido al punto", ColOk)
+				Notify("TP CLICK", "Movido al punto seleccionado", ColOk)
 			end
 		end
 	end
@@ -2121,8 +2170,10 @@ lp.Idled:Connect(function()
 end)
 
 lp.CharacterAdded:Connect(function()
+	SavedAutoRotate = nil
 	task.wait(0.35)
 	ApplyStats()
+	if State.Spin then SetSpinBot(true) end
 	if State.Noclip then PrepNoclip() end
 	if State.Esp then RebuildEsp() end
 	if State.HitboxExp then UpdateHitboxes() end
@@ -2155,10 +2206,18 @@ task.spawn(function()
 		end
 		if KeyAuth.Unlocked and State.AutoClick then
 			pcall(function()
-				local vim = game:GetService("VirtualInputManager")
 				local center = Camera and Vector2.new(Camera.ViewportSize.X * 0.5, Camera.ViewportSize.Y * 0.5) or Vector2.new(300, 300)
-				vim:SendMouseButtonEvent(center.X, center.Y, 0, true, game, 1)
-				vim:SendMouseButtonEvent(center.X, center.Y, 0, false, game, 1)
+				if IsMobileClient() then
+					local vim = game:GetService("VirtualInputManager")
+					vim:SendTouchEvent(1, Enum.UserInputState.Begin.Value, center.X, center.Y)
+					task.wait(0.03)
+					vim:SendTouchEvent(1, Enum.UserInputState.End.Value, center.X, center.Y)
+				else
+					local vim = game:GetService("VirtualInputManager")
+					vim:SendMouseButtonEvent(center.X, center.Y, 0, true, game, 1)
+					task.wait(0.03)
+					vim:SendMouseButtonEvent(center.X, center.Y, 0, false, game, 1)
+				end
 			end)
 			task.wait(0.14)
 		else
@@ -2280,7 +2339,10 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 
 	if State.Spin and r then
-		r.CFrame = r.CFrame * CFrame.Angles(0, math.rad(State.SpinSpeed * 18 * dt), 0)
+		local pos = r.Position
+		local _, yRot, _ = r.CFrame:ToEulerAnglesYXZ()
+		local nextY = yRot + math.rad(State.SpinSpeed * 22 * dt)
+		r.CFrame = CFrame.new(pos) * CFrame.Angles(0, nextY, 0)
 	end
 
 	if State.Noclip then
@@ -2313,4 +2375,3 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 end)
- 
