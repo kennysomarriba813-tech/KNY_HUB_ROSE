@@ -14,10 +14,8 @@ local Camera = Workspace.CurrentCamera
 local SCRIPT_NAME = "KNY_HUB"
 local SCRIPT_TAG = "KNY_HUB_ROSES_LANG"
 local DISCORD_URL = "https://discord.gg/vPabD5fM4"
-local KEY_DURATION_SEC = 3 * 60 * 60 -- 3 horas exactas
+local KEY_DURATION_SEC = 3 * 60 * 60
 local SAVE_FILE = "KNY_HUB_ROSES_KEY_" .. tostring(lp.UserId) .. ".json"
-
--- Opcional: coloca aquí tu "rbxassetid://..." de rosas/sakura si lo subes a Roblox
 local ROSE_BG_ASSET_ID = ""
 
 local GuiHost = playerGui
@@ -29,10 +27,11 @@ pcall(function()
 end)
 
 pcall(function()
-	local old = GuiHost:FindFirstChild(SCRIPT_TAG)
-	if old then old:Destroy() end
-	local oldEsp = GuiHost:FindFirstChild(SCRIPT_TAG .. "_ESP")
-	if oldEsp then oldEsp:Destroy() end
+	for _, n in ipairs({SCRIPT_TAG, SCRIPT_TAG .. "_ESP", SCRIPT_TAG .. "_SFX"}) do
+		local a, b = GuiHost:FindFirstChild(n), playerGui:FindFirstChild(n)
+		if a then a:Destroy() end
+		if b and b ~= a then b:Destroy() end
+	end
 end)
 
 math.randomseed(os.clock() * 1000000 + game.PlaceId + lp.UserId)
@@ -45,9 +44,6 @@ pcall(function()
 	end
 end)
 
--- =========================
--- PALETA ROSADA NÍTIDA (ALTO CONTRASTE)
--- =========================
 local PinkTheme = {
 	Main = Color3.fromRGB(236, 72, 153),
 	Accent = Color3.fromRGB(251, 182, 217),
@@ -84,7 +80,6 @@ local function Stroke(obj, col, th, tr)
 	return s
 end
 
--- Crea una flor de rosa estilizada con pétalos rotables
 local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
 	local rose = Instance.new("Frame")
 	rose.Size = UDim2.new(0, sizePx, 0, sizePx)
@@ -147,7 +142,6 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
 	return rose, petals
 end
 
--- Logo emblemático KNY_HUB reutilizable (carga + menú)
 local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	local holder = Instance.new("Frame")
 	holder.Size = UDim2.new(0, sizePx, 0, sizePx)
@@ -205,7 +199,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 end
 
 -- =========================
--- PERSISTENCIA DE KEY POR 3 HORAS (SIN REINICIARSE AL SALIR)
+-- PERSISTENCIA DE KEY POR 3 HORAS
 -- =========================
 local function FormatHMS(sec)
 	sec = math.max(0, math.floor(sec))
@@ -218,51 +212,33 @@ end
 local function ReadSavedExpiry()
 	local now = os.time()
 	local bestExp = 0
-
-	-- 1) Archivo local del executor (persiste entre partidas/rejoins)
 	pcall(function()
 		if isfile and readfile and isfile(SAVE_FILE) then
 			local raw = readfile(SAVE_FILE)
 			local expNum = tonumber(string.match(tostring(raw), '"expires"%s*:%s*(%d+)')) or tonumber(raw)
-			if expNum and expNum > bestExp then
-				bestExp = expNum
-			end
+			if expNum and expNum > bestExp then bestExp = expNum end
 		end
 	end)
-
-	-- 2) Entorno global del executor (persiste al reejecutar el script)
 	pcall(function()
 		local env = getgenv and getgenv() or _G
 		if env and type(env.KNY_HUB_ROSE_EXPIRY) == "number" and env.KNY_HUB_ROSE_EXPIRY > bestExp then
 			bestExp = env.KNY_HUB_ROSE_EXPIRY
 		end
 	end)
-
-	-- 3) Atributo en LocalPlayer
 	pcall(function()
 		local attr = lp:GetAttribute("KNY_HUB_RoseExpiry")
-		if type(attr) == "number" and attr > bestExp then
-			bestExp = attr
-		end
+		if type(attr) == "number" and attr > bestExp then bestExp = attr end
 	end)
-
-	if bestExp > now then
-		return bestExp
-	end
-	return nil
+	return bestExp > now and bestExp or nil
 end
 
 local function SaveKeyExpiry(expiryTimestamp)
 	pcall(function()
-		if writefile then
-			writefile(SAVE_FILE, string.format('{"expires":%d}', math.floor(expiryTimestamp)))
-		end
+		if writefile then writefile(SAVE_FILE, string.format('{"expires":%d}', math.floor(expiryTimestamp))) end
 	end)
 	pcall(function()
 		local env = getgenv and getgenv() or _G
-		if env then
-			env.KNY_HUB_ROSE_EXPIRY = math.floor(expiryTimestamp)
-		end
+		if env then env.KNY_HUB_ROSE_EXPIRY = math.floor(expiryTimestamp) end
 	end)
 	pcall(function()
 		lp:SetAttribute("KNY_HUB_RoseExpiry", math.floor(expiryTimestamp))
@@ -271,15 +247,11 @@ end
 
 local function ClearKeyExpiry()
 	pcall(function()
-		if delfile and isfile and isfile(SAVE_FILE) then
-			delfile(SAVE_FILE)
-		end
+		if delfile and isfile and isfile(SAVE_FILE) then delfile(SAVE_FILE) end
 	end)
 	pcall(function()
 		local env = getgenv and getgenv() or _G
-		if env then
-			env.KNY_HUB_ROSE_EXPIRY = nil
-		end
+		if env then env.KNY_HUB_ROSE_EXPIRY = nil end
 	end)
 	pcall(function()
 		lp:SetAttribute("KNY_HUB_RoseExpiry", nil)
@@ -308,18 +280,14 @@ local Languages = {
 
 local CurLang = Languages[1]
 local LangCallbacks = {}
-local function OnLangChange(fn)
-	table.insert(LangCallbacks, fn)
-end
+local function OnLangChange(fn) table.insert(LangCallbacks, fn) end
 local function ApplyLanguage(lang)
 	CurLang = lang
-	for _, fn in ipairs(LangCallbacks) do
-		pcall(fn, lang)
-	end
+	for _, fn in ipairs(LangCallbacks) do pcall(fn, lang) end
 end
 
 -- =========================
--- SONIDOS SEGUROS
+-- SONIDOS
 -- =========================
 local SfxFolder = Instance.new("Folder")
 SfxFolder.Name = SCRIPT_TAG .. "_SFX"
@@ -335,20 +303,17 @@ local function MakeSfx(name, id, vol)
 end
 
 local SndTap  = MakeSfx("Tap", "rbxassetid://6895079853", 0.32)
-local SndPing = MakeSfx("Ping", "rbxassetid://4590657391", 0.35)
+local SndPing = MakeSfx("Ping", "rbxassetid://4590657391", 0.38)
 local SndOk   = MakeSfx("Ok", "rbxassetid://6026984224", 0.45)
 local SndErr  = MakeSfx("Err", "rbxassetid://9066167010", 0.35)
 
 local function PlaySfx(s)
 	if not s then return end
-	pcall(function()
-		s.TimePosition = 0
-		s:Play()
-	end)
+	pcall(function() s.TimePosition = 0 s:Play() end)
 end
 
 -- =========================
--- GUI PRINCIPAL + NOTIFICACIONES
+-- GUI PRINCIPAL + NOTIFICACIONES MEJORADAS + CÍRCULO FOV
 -- =========================
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = SCRIPT_TAG
@@ -357,15 +322,27 @@ ScreenGui.IgnoreGuiInset = true
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = GuiHost
 
+-- Círculo FOV del Aim Assist (Rosa por defecto, RGB opcional)
+local FovCircle = Instance.new("Frame")
+FovCircle.Name = "KNY_FOV_CIRCLE"
+FovCircle.Size = UDim2.new(0, 220, 0, 220)
+FovCircle.Position = UDim2.new(0.5, -110, 0.5, -110)
+FovCircle.BackgroundTransparency = 1
+FovCircle.Visible = false
+FovCircle.ZIndex = 12
+FovCircle.Parent = ScreenGui
+Round(FovCircle, 999)
+local FovStroke = Stroke(FovCircle, PinkTheme.Main, 2.2, 0.1)
+
 local ToastStack = Instance.new("Frame")
-ToastStack.Size = UDim2.new(0, 296, 1, -24)
-ToastStack.Position = UDim2.new(1, -308, 0, 12)
+ToastStack.Size = UDim2.new(0, 316, 1, -24)
+ToastStack.Position = UDim2.new(1, -328, 0, 12)
 ToastStack.BackgroundTransparency = 1
 ToastStack.ZIndex = 95
 ToastStack.Parent = ScreenGui
 
 local ToastLayout = Instance.new("UIListLayout")
-ToastLayout.Padding = UDim.new(0, 8)
+ToastLayout.Padding = UDim.new(0, 9)
 ToastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 ToastLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 ToastLayout.Parent = ToastStack
@@ -375,37 +352,60 @@ local function Notify(title, msg, col, isErr)
 	local accent = col or PinkTheme.Accent
 
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(1, 0, 0, 62)
-	card.BackgroundColor3 = PinkTheme.Panel
-	card.BackgroundTransparency = 0.02
+	card.Size = UDim2.new(1, 0, 0, 72)
+	card.Position = UDim2.new(0.25, 0, 0, 0)
+	card.BackgroundColor3 = PinkTheme.Bg
+	card.BackgroundTransparency = 0.04
 	card.ZIndex = 96
 	card.Parent = ToastStack
-	Round(card, 12)
-	Stroke(card, accent, 1.5, 0)
+	Round(card, 14)
+	Stroke(card, accent, 1.8, 0)
+
+	local glow = Instance.new("Frame")
+	glow.Size = UDim2.new(1, 0, 0, 22)
+	glow.BackgroundColor3 = accent
+	glow.BackgroundTransparency = 0.84
+	glow.BorderSizePixel = 0
+	glow.ZIndex = 96
+	glow.Parent = card
+	Round(glow, 14)
 
 	local bar = Instance.new("Frame")
-	bar.Size = UDim2.new(0, 5, 1, -14)
+	bar.Size = UDim2.new(0, 6, 1, -14)
 	bar.Position = UDim2.new(0, 7, 0, 7)
 	bar.BackgroundColor3 = accent
 	bar.ZIndex = 97
 	bar.Parent = card
-	Round(bar, 3)
+	Round(bar, 4)
+
+	local badge = Instance.new("TextLabel")
+	badge.Size = UDim2.new(0, 52, 0, 16)
+	badge.Position = UDim2.new(1, -60, 0, 6)
+	badge.BackgroundColor3 = PinkTheme.Card
+	badge.Font = Enum.Font.GothamBlack
+	badge.TextSize = 8
+	badge.TextColor3 = accent
+	badge.Text = isErr and "ALERTA" or "KNY ✿"
+	badge.ZIndex = 98
+	badge.Parent = card
+	Round(badge, 6)
 
 	local l1 = Instance.new("TextLabel")
-	l1.Size = UDim2.new(1, -24, 0, 18)
-	l1.Position = UDim2.new(0, 18, 0, 6)
+	l1.Size = UDim2.new(1, -84, 0, 18)
+	l1.Position = UDim2.new(0, 19, 0, 5)
 	l1.BackgroundTransparency = 1
 	l1.Font = Enum.Font.GothamBlack
 	l1.TextSize = 11
 	l1.TextColor3 = accent
 	l1.TextXAlignment = Enum.TextXAlignment.Left
+	l1.TextTruncate = Enum.TextTruncate.AtEnd
 	l1.Text = tostring(title)
 	l1.ZIndex = 97
 	l1.Parent = card
 
 	local l2 = Instance.new("TextLabel")
-	l2.Size = UDim2.new(1, -24, 0, 32)
-	l2.Position = UDim2.new(0, 18, 0, 24)
+	l2.Size = UDim2.new(1, -28, 0, 38)
+	l2.Position = UDim2.new(0, 19, 0, 25)
 	l2.BackgroundTransparency = 1
 	l2.Font = Enum.Font.GothamBold
 	l2.TextSize = 10
@@ -417,10 +417,17 @@ local function Notify(title, msg, col, isErr)
 	l2.ZIndex = 97
 	l2.Parent = card
 
-	task.delay(3.2, function()
+	TweenService:Create(card, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Position = UDim2.new(0, 0, 0, 0)
+	}):Play()
+
+	task.delay(3.5, function()
 		if card and card.Parent then
-			TweenService:Create(card, TweenInfo.new(0.2), { BackgroundTransparency = 1 }):Play()
-			task.wait(0.22)
+			TweenService:Create(card, TweenInfo.new(0.24), {
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0.2, 0, 0, 0)
+			}):Play()
+			task.wait(0.26)
 			if card and card.Parent then card:Destroy() end
 		end
 	end)
@@ -901,10 +908,84 @@ LangClose.MouseButton1Click:Connect(function()
 end)
 
 -- =========================
--- BOTÓN FLOTANTE HERMOSO Y ANIMADO: SOLO KNY_HUB + ROSAS
+-- PANTALLITA BONITA DE CIERRE AL PRESIONAR X (SÍ / NO)
+-- =========================
+local ExitPrompt = Instance.new("Frame")
+ExitPrompt.Size = UDim2.new(0, 344, 0, 186)
+ExitPrompt.Position = UDim2.new(0.5, -172, 0.5, -93)
+ExitPrompt.BackgroundColor3 = PinkTheme.Bg
+ExitPrompt.ClipsDescendants = true
+ExitPrompt.Visible = false
+ExitPrompt.ZIndex = 105
+ExitPrompt.Parent = ScreenGui
+Round(ExitPrompt, 18)
+local ExitStroke = Stroke(ExitPrompt, PinkTheme.Main, 2, 0)
+
+BuildRoseFlower(ExitPrompt, 76, 0.12, 0.84, 105, 0.35)
+BuildRoseFlower(ExitPrompt, 76, 0.88, 0.84, 105, 0.35)
+
+local ExitHeader = Instance.new("Frame")
+ExitHeader.Size = UDim2.new(1, 0, 0, 38)
+ExitHeader.BackgroundColor3 = PinkTheme.Card
+ExitHeader.ZIndex = 106
+ExitHeader.Parent = ExitPrompt
+Round(ExitHeader, 18)
+
+local ExitBadge = Instance.new("TextLabel")
+ExitBadge.Size = UDim2.new(1, -24, 1, 0)
+ExitBadge.Position = UDim2.new(0, 12, 0, 0)
+ExitBadge.BackgroundTransparency = 1
+ExitBadge.Font = Enum.Font.GothamBlack
+ExitBadge.TextSize = 11
+ExitBadge.TextColor3 = PinkTheme.Accent
+ExitBadge.TextXAlignment = Enum.TextXAlignment.Left
+ExitBadge.Text = "✿  KNY_HUB  •  CONFIRMACIÓN"
+ExitBadge.ZIndex = 107
+ExitBadge.Parent = ExitHeader
+
+local ExitQuestion = Instance.new("TextLabel")
+ExitQuestion.Size = UDim2.new(1, -28, 0, 56)
+ExitQuestion.Position = UDim2.new(0, 14, 0, 48)
+ExitQuestion.BackgroundTransparency = 1
+ExitQuestion.Font = Enum.Font.GothamBlack
+ExitQuestion.TextSize = 13
+ExitQuestion.TextColor3 = TxtSharp
+ExitQuestion.TextWrapped = true
+ExitQuestion.Text = "¿Estás seguro de que quieres cerrar el script?"
+ExitQuestion.ZIndex = 107
+ExitQuestion.Parent = ExitPrompt
+
+local ExitYesBtn = Instance.new("TextButton")
+ExitYesBtn.Size = UDim2.new(0.43, 0, 0, 38)
+ExitYesBtn.Position = UDim2.new(0.05, 0, 1, -52)
+ExitYesBtn.BackgroundColor3 = ColWarn
+ExitYesBtn.Font = Enum.Font.GothamBlack
+ExitYesBtn.TextSize = 12
+ExitYesBtn.TextColor3 = TxtSharp
+ExitYesBtn.Text = "SÍ, CERRAR"
+ExitYesBtn.ZIndex = 107
+ExitYesBtn.Parent = ExitPrompt
+Round(ExitYesBtn, 10)
+Stroke(ExitYesBtn, PinkTheme.Accent, 1.2, 0.2)
+
+local ExitNoBtn = Instance.new("TextButton")
+ExitNoBtn.Size = UDim2.new(0.43, 0, 0, 38)
+ExitNoBtn.Position = UDim2.new(0.52, 0, 1, -52)
+ExitNoBtn.BackgroundColor3 = PinkTheme.Main
+ExitNoBtn.Font = Enum.Font.GothamBlack
+ExitNoBtn.TextSize = 12
+ExitNoBtn.TextColor3 = TxtSharp
+ExitNoBtn.Text = "NO, QUEDARME"
+ExitNoBtn.ZIndex = 107
+ExitNoBtn.Parent = ExitPrompt
+Round(ExitNoBtn, 10)
+Stroke(ExitNoBtn, ColOk, 1.2, 0.2)
+
+-- =========================
+-- BOTÓN FLOTANTE HERMOSO Y ANIMADO + CONTADOR FPS EN TIEMPO REAL
 -- =========================
 local FloatMain = Instance.new("TextButton")
-FloatMain.Size = UDim2.new(0, 134, 0, 42)
+FloatMain.Size = UDim2.new(0, 138, 0, 44)
 FloatMain.Position = UDim2.new(0.04, 0, 0.2, 0)
 FloatMain.BackgroundColor3 = PinkTheme.Panel
 FloatMain.BackgroundTransparency = 0.05
@@ -922,6 +1003,21 @@ local FloatStroke = Stroke(FloatMain, PinkTheme.Accent, 2, 0)
 
 local _, fRoseLeft = BuildRoseFlower(FloatMain, 30, 0.14, 0.5, 46, 0.12)
 local _, fRoseRight = BuildRoseFlower(FloatMain, 30, 0.86, 0.5, 46, 0.12)
+
+local FpsPill = Instance.new("TextLabel")
+FpsPill.Size = UDim2.new(0, 86, 0, 24)
+FpsPill.Position = UDim2.new(0.04, 0, 0.2, 48)
+FpsPill.BackgroundColor3 = PinkTheme.Bg
+FpsPill.BackgroundTransparency = 0.1
+FpsPill.Font = Enum.Font.GothamBlack
+FpsPill.TextSize = 10
+FpsPill.TextColor3 = ColOk
+FpsPill.Text = "FPS: 60"
+FpsPill.Visible = false
+FpsPill.ZIndex = 45
+FpsPill.Parent = ScreenGui
+Round(FpsPill, 8)
+Stroke(FpsPill, PinkTheme.Main, 1.2, 0.15)
 
 local FloatAim = Instance.new("TextButton")
 FloatAim.Size = UDim2.new(0, 98, 0, 36)
@@ -943,8 +1039,8 @@ Stroke(FloatAim, PinkTheme.Accent, 1.5, 0)
 -- VENTANA PRINCIPAL KNY_HUB
 -- =========================
 local Win = Instance.new("Frame")
-Win.Size = UDim2.new(0, 422, 0, 344)
-Win.Position = UDim2.new(0.5, -211, 0.5, -172)
+Win.Size = UDim2.new(0, 424, 0, 348)
+Win.Position = UDim2.new(0.5, -212, 0.5, -174)
 Win.BackgroundColor3 = PinkTheme.Panel
 Win.ClipsDescendants = true
 Win.Visible = false
@@ -1006,7 +1102,7 @@ local _, MenuOrbit = BuildKnyLogo(
 )
 
 local WinTitle = Instance.new("TextLabel")
-WinTitle.Size = UDim2.new(1, -124, 0, 20)
+WinTitle.Size = UDim2.new(1, -176, 0, 20)
 WinTitle.Position = UDim2.new(0, 52, 0, 6)
 WinTitle.BackgroundTransparency = 1
 WinTitle.Font = Enum.Font.GothamBlack
@@ -1018,7 +1114,7 @@ WinTitle.ZIndex = 23
 WinTitle.Parent = Top
 
 local WinSub = Instance.new("TextLabel")
-WinSub.Size = UDim2.new(1, -124, 0, 14)
+WinSub.Size = UDim2.new(1, -176, 0, 14)
 WinSub.Position = UDim2.new(0, 52, 0, 27)
 WinSub.BackgroundTransparency = 1
 WinSub.Font = Enum.Font.GothamBold
@@ -1029,6 +1125,18 @@ WinSub.TextTruncate = Enum.TextTruncate.AtEnd
 WinSub.Text = "Key: 03:00:00 • ES"
 WinSub.ZIndex = 23
 WinSub.Parent = Top
+
+local TopFpsLbl = Instance.new("TextLabel")
+TopFpsLbl.Size = UDim2.new(0, 64, 0, 22)
+TopFpsLbl.Position = UDim2.new(1, -134, 0.5, -11)
+TopFpsLbl.BackgroundColor3 = PinkTheme.Bg
+TopFpsLbl.Font = Enum.Font.GothamBlack
+TopFpsLbl.TextSize = 9
+TopFpsLbl.TextColor3 = ColOk
+TopFpsLbl.Text = "60 FPS"
+TopFpsLbl.ZIndex = 23
+TopFpsLbl.Parent = Top
+Round(TopFpsLbl, 7)
 
 local MinBtn = Instance.new("TextButton")
 MinBtn.Size = UDim2.new(0, 28, 0, 24)
@@ -1325,9 +1433,7 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 		if cb then cb(val) end
 	end
 	sync()
-	if not isFixedText then
-		OnLangChange(sync)
-	end
+	if not isFixedText then OnLangChange(sync) end
 
 	minus.MouseButton1Click:Connect(function()
 		PlaySfx(SndTap)
@@ -1404,28 +1510,44 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 end
 
 -- =========================
--- ESTADO Y FUNCIONES (SIN DASH + EXTRAS)
+-- ESTADO Y FUNCIONES (FOV ROSA/RGB + FPS BOOST REAL + FPS COUNTER + EXTRAS)
 -- =========================
 local State = {
 	Speed = 28,
 	Jump = 60,
 	InfJump = false,
+	Bhop = false,
+	LowGrav = false,
 	Noclip = false,
 	Fly = false,
 	FlySpeed = 70,
 	Spin = false,
 	SpinSpeed = 16,
-	Fov = 75,
+	FovCam = 75,
 	Aim = false,
 	AimRange = 360,
 	AimSmooth = 28,
+	ShowFov = true,
+	FovRgb = false,
+	FovRadius = 115,
+	HitboxExp = false,
+	HitboxSize = 8,
 	ClickTp = false,
 	AutoClick = false,
 	Esp = false,
 	Bright = false,
+	FpsBoost = false,
+	ShowFps = true,
 	AntiAfk = true,
 	SavedCF = nil
 }
+
+local function UpdateFovVisual()
+	local diam = State.FovRadius * 2
+	FovCircle.Size = UDim2.new(0, diam, 0, diam)
+	FovCircle.Position = UDim2.new(0.5, -State.FovRadius, 0.5, -State.FovRadius)
+	FovCircle.Visible = KeyAuth.Unlocked and State.ShowFov and State.Aim
+end
 
 local function CopyDiscord()
 	local copied = false
@@ -1468,7 +1590,101 @@ local function ApplyStats()
 		h.JumpPower = State.Jump
 	end
 	if Camera then
-		Camera.FieldOfView = State.Fov
+		Camera.FieldOfView = State.FovCam
+	end
+	Workspace.Gravity = State.LowGrav and 68 or 196.2
+end
+
+-- FPS Boost real con restauración limpia
+local SavedDecals = {}
+local SavedEffects = {}
+local OrigGravity = Workspace.Gravity
+local OrigQuality = Enum.QualityLevel.Automatic
+pcall(function() OrigQuality = settings().Rendering.QualityLevel end)
+
+local function SetFpsBoost(on)
+	State.FpsBoost = on
+	if on then
+		Lighting.GlobalShadows = false
+		Lighting.FogEnd = 100000
+		pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level01 end)
+
+		for _, v in ipairs(Lighting:GetChildren()) do
+			if v:IsA("PostEffect") then
+				if SavedEffects[v] == nil then
+					SavedEffects[v] = v.Enabled
+				end
+				v.Enabled = false
+			end
+		end
+
+		for _, obj in ipairs(Workspace:GetDescendants()) do
+			if obj:IsA("Decal") or obj:IsA("Texture") then
+				if SavedDecals[obj] == nil then
+					SavedDecals[obj] = obj.Transparency
+				end
+				obj.Transparency = 1
+			elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then
+				if SavedEffects[obj] == nil then
+					SavedEffects[obj] = obj.Enabled
+				end
+				obj.Enabled = false
+			end
+		end
+		Notify("FPS BOOST", "Efectos pesados desactivados y rendimiento al máximo", ColOk)
+	else
+		Lighting.GlobalShadows = true
+		pcall(function() settings().Rendering.QualityLevel = OrigQuality end)
+
+		for eff, prev in pairs(SavedEffects) do
+			if eff and eff.Parent then
+				pcall(function() eff.Enabled = prev end)
+			end
+		end
+		table.clear(SavedEffects)
+
+		for dec, prevT in pairs(SavedDecals) do
+			if dec and dec.Parent then
+				pcall(function() dec.Transparency = prevT end)
+			end
+		end
+		table.clear(SavedDecals)
+		Notify("FPS BOOST", "Gráficos originales restaurados", PinkTheme.Accent)
+	end
+end
+
+-- Hitbox expander seguro para otros jugadores
+local ExpandedParts = {}
+local function ClearHitboxes()
+	for part, data in pairs(ExpandedParts) do
+		if part and part.Parent then
+			pcall(function()
+				part.Size = data.Size
+				part.Transparency = data.Transparency
+				part.CanCollide = data.CanCollide
+			end)
+		end
+	end
+	table.clear(ExpandedParts)
+end
+
+local function UpdateHitboxes()
+	ClearHitboxes()
+	if not State.HitboxExp then return end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= lp and plr.Character then
+			local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
+			if hrp and hrp:IsA("BasePart") then
+				ExpandedParts[hrp] = {
+					Size = hrp.Size,
+					Transparency = hrp.Transparency,
+					CanCollide = hrp.CanCollide
+				}
+				hrp.Size = Vector3.new(State.HitboxSize, State.HitboxSize, State.HitboxSize)
+				hrp.Transparency = 0.72
+				hrp.CanCollide = false
+			end
+		end
 	end
 end
 
@@ -1551,11 +1767,15 @@ local function GetAimTarget()
 				local dist = (part.Position - r.Position).Magnitude
 				if dist <= State.AimRange then
 					local sp, vis = Camera:WorldToViewportPoint(part.Position)
-					local screenD = vis and (Vector2.new(sp.X, sp.Y) - mid).Magnitude or (dist * 3)
-					local score = screenD + (dist * 0.3)
-					if score < bestScore then
-						bestScore = score
-						best = part
+					if vis then
+						local screenD = (Vector2.new(sp.X, sp.Y) - mid).Magnitude
+						if not State.ShowFov or screenD <= State.FovRadius then
+							local score = screenD + (dist * 0.25)
+							if score < bestScore then
+								bestScore = score
+								best = part
+							end
+						end
 					end
 				end
 			end
@@ -1588,17 +1808,51 @@ AddRichAction(
 
 AddRichStepper(pMove, "PRE • AGILIDAD", "speed", "Desplazamiento rápido", "aumentar tu rapidez al moverte.", State.Speed, 4, 16, 140, function(v) State.Speed = v ApplyStats() end)
 AddRichStepper(pMove, "PRE • IMPULSO", "jump", "Altura de salto", "saltar más alto en el mapa.", State.Jump, 10, 50, 240, function(v) State.Jump = v ApplyStats() end)
-AddRichToggle(pMove, "PRE • AIRE", "infJump", "Saltar sin tocar piso", "encadenar saltos en el aire.", false, function(v) State.InfJump = v Notify("KNY_HUB", v and "Salto Infinito ON" or "Salto Infinito OFF", ColOk) end)
+AddRichToggle(pMove, "PRE • AIRE", "infJump", "Saltar sin tocar piso", "encadenar saltos en el aire.", false, function(v) State.InfJump = v Notify("SALTO INFINITO", v and "Activado" or "Desactivado", ColOk) end)
+AddRichToggle(pMove, "PRE • RITMO", "Bhop Auto-Salto", "Salta al avanzar", "saltar automáticamente mientras caminas.", false, function(v) State.Bhop = v Notify("BHOP", v and "Auto-salto activado" or "Auto-salto desactivado", PinkTheme.Accent) end, true)
+AddRichToggle(pMove, "PRE • GRAVEDAD", "Gravedad Baja", "Flota más al saltar", "reducir la gravedad del mapa.", false, function(v) State.LowGrav = v ApplyStats() Notify("GRAVEDAD", v and "Gravedad baja ON" or "Gravedad normal", ColPin) end, true)
 AddRichToggle(pMove, "PRE • FÍSICA", "noclip", "Cruzar obstáculos", "atravesar paredes y restaurar colisiones.", false, function(v) State.Noclip = v if v then PrepNoclip() else RestoreNoclip() end Notify("NOCLIP", v and "Noclip ON" or "Noclip OFF", PinkTheme.Accent) end)
 AddRichToggle(pMove, "PRE • VUELO", "fly", "Volar con la cámara", "desplazarte por el aire libremente.", false, function(v) State.Fly = v local h = Hum() local r = Root() if h then h.PlatformStand = v end if r then r.AssemblyLinearVelocity = Vector3.zero end if not v then ApplyStats() end Notify("FLY", v and "Fly ON" or "Fly OFF", ColOk) end)
 AddRichStepper(pMove, "PRE • VUELO", "flySpd", "Rapidez en vuelo", "ajustar velocidad mientras vuelas.", State.FlySpeed, 10, 25, 220, function(v) State.FlySpeed = v end)
 AddRichToggle(pMove, "PRE • GIRO", "SpinBot", "Rotación constante", "girar tu personaje continuamente.", false, function(v) State.Spin = v Notify("SPIN", v and "SpinBot ON" or "SpinBot OFF", PinkTheme.Accent) end, true)
 AddRichStepper(pMove, "PRE • GIRO", "Vel. SpinBot", "Rapidez de rotación", "ajustar qué tan rápido gira.", State.SpinSpeed, 4, 4, 45, function(v) State.SpinSpeed = v end, true)
-AddRichStepper(pMove, "PRE • CÁMARA", "FOV Cámara", "Campo de visión", "ampliar o reducir la vista de cámara.", State.Fov, 5, 55, 115, function(v) State.Fov = v if Camera then Camera.FieldOfView = v end end, true)
+AddRichStepper(pMove, "PRE • CÁMARA", "FOV Cámara", "Campo de visión", "ampliar o reducir la vista de cámara.", State.FovCam, 5, 55, 115, function(v) State.FovCam = v if Camera then Camera.FieldOfView = v end end, true)
 
-local syncAimBtn = AddRichToggle(pAim, "PRE • PUNTERÍA", "aim", "Seguimiento suave", "ayudar a enfocar objetivos cercanos.", false, function(v) State.Aim = v FloatAim.Visible = v FloatAim.Text = v and "MIRA: ON" or "MIRA: OFF" FloatAim.TextColor3 = v and ColOk or ColWarn Notify("MIRA", v and "Aim Assist ON" or "Aim Assist OFF", PinkTheme.Accent) end)
+local syncAimBtn = AddRichToggle(pAim, "PRE • PUNTERÍA", "aim", "Seguimiento suave", "ayudar a enfocar objetivos dentro del FOV.", false, function(v)
+	State.Aim = v
+	FloatAim.Visible = v
+	FloatAim.Text = v and "MIRA: ON" or "MIRA: OFF"
+	FloatAim.TextColor3 = v and ColOk or ColWarn
+	UpdateFovVisual()
+	Notify("MIRA", v and "Aim Assist ON" or "Aim Assist OFF", PinkTheme.Accent)
+end)
+AddRichToggle(pAim, "PRE • FOV", "Círculo FOV Aim", "Rosa por defecto", "mostrar el anillo de alcance del Aim Assist.", true, function(v)
+	State.ShowFov = v
+	UpdateFovVisual()
+	Notify("FOV", v and "Círculo FOV visible" or "Círculo FOV oculto", PinkTheme.Accent)
+end, true)
+AddRichToggle(pAim, "PRE • RGB", "FOV RGB", "Cambia colores suave", "hacer que el círculo FOV brille en RGB.", false, function(v)
+	State.FovRgb = v
+	if not v then
+		FovStroke.Color = PinkTheme.Main
+	end
+	Notify("FOV RGB", v and "FOV RGB activado" or "FOV Rosa restaurado", v and ColPin or PinkTheme.Main)
+end, true)
+AddRichStepper(pAim, "PRE • FOV", "Radio FOV", "Tamaño del círculo", "ajustar el radio del círculo FOV.", State.FovRadius, 15, 50, 260, function(v)
+	State.FovRadius = v
+	UpdateFovVisual()
+end, true)
 AddRichStepper(pAim, "PRE • PUNTERÍA", "aimSm", "Fluidez de cámara", "ajustar qué tan suave es el giro.", State.AimSmooth, 4, 8, 60, function(v) State.AimSmooth = v end)
 AddRichStepper(pAim, "PRE • PUNTERÍA", "aimRng", "Distancia máxima", "definir el rango de alcance.", State.AimRange, 40, 80, 650, function(v) State.AimRange = v end)
+AddRichToggle(pAim, "PRE • HITBOX", "Hitbox Expander", "Amplía objetivo", "aumentar el tamaño de impacto de otros jugadores.", false, function(v)
+	State.HitboxExp = v
+	UpdateHitboxes()
+	Notify("HITBOX", v and "Hitbox Expander ON" or "Hitbox Expander OFF", ColOk)
+end, true)
+AddRichStepper(pAim, "PRE • HITBOX", "Tamaño Hitbox", "Escala del objetivo", "ajustar tamaño del Hitbox.", State.HitboxSize, 2, 4, 18, function(v)
+	State.HitboxSize = v
+	if State.HitboxExp then UpdateHitboxes() end
+end, true)
 
 AddRichToggle(pTp, "PRE • MAPA", "clickTp", "Toque en el suelo", "moverte al punto donde tocas.", false, function(v) State.ClickTp = v Notify("CLICK TP", v and "Click TP ON" or "Click TP OFF", PinkTheme.Accent) end)
 AddRichToggle(pTp, "PRE • TOQUES", "autoClick", "Pulsación automática", "repetir toques automáticamente.", false, function(v) State.AutoClick = v Notify("AUTO CLICK", v and "Auto Click ON" or "Auto Click OFF", ColOk) end)
@@ -1613,10 +1867,18 @@ AddRichAction(pLang, "PRE • INTERFAZ APARTE", "Abrir Selector de 14 Idiomas", 
 end, true)
 AddRichToggle(pLang, "PRE • VISIÓN", "esp", "Resaltado visual", "ver siluetas de jugadores en el mapa.", false, function(v) State.Esp = v RebuildEsp() end)
 AddRichToggle(pLang, "PRE • LUZ", "bright", "Iluminación clara", "mejorar visibilidad en zonas oscuras.", false, function(v) SetBright(v) end)
-AddRichAction(pLang, "PRE • RENDIMIENTO", "Limpiar Efectos / Boost FPS", "Quita niebla y sombras pesadas", "aligerar el entorno para mayor fluidez.", ColOk, function() Lighting.FogEnd = 100000 Lighting.GlobalShadows = false pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level01 end) Notify("BOOST FPS", "Gráficos ligeros activados", ColOk) end, true)
+AddRichToggle(pLang, "PRE • RENDIMIENTO", "FPS Boost Real", "Quita efectos y texturas pesadas", "subir FPS reales y restaurar al apagar.", false, function(v) SetFpsBoost(v) end, true)
+AddRichToggle(pLang, "PRE • FPS", "Contador FPS en Vivo", "Muestra tus FPS actuales", "ver o esconder el contador de FPS.", true, function(v)
+	State.ShowFps = v
+	FpsPill.Visible = KeyAuth.Unlocked and v
+	Notify("FPS", v and "Contador FPS visible" or "Contador FPS oculto", ColOk)
+end, true)
 AddRichToggle(pLang, "PRE • SESIÓN", "antiAfk", "Evita inactividad", "mantener la sesión activa.", State.AntiAfk, function(v) State.AntiAfk = v end)
 AddRichAction(pLang, "PRE • CONEXIÓN", "rejoin", "Reconectar partida", "volver a entrar al servidor.", ColPin, function() pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, lp) end) end)
-AddRichAction(pLang, "PRE • LIMPIEZA", "close", "Apagar y borrar GUI", "restaurar valores y cerrar el script.", ColWarn, function() State.InfJump = false State.Noclip = false State.Fly = false State.Spin = false State.Aim = false State.AutoClick = false State.Esp = false RestoreNoclip() ClearEsp() SetBright(false) if Camera then Camera.FieldOfView = 70 end local h = Hum() if h then h.PlatformStand = false end ScreenGui:Destroy() end)
+AddRichAction(pLang, "PRE • LIMPIEZA", "close", "Apagar y borrar GUI", "restaurar valores y cerrar el script.", ColWarn, function()
+	Notify("KNY_HUB", "GRACIAS POR USAR KNY_HUB", PinkTheme.Accent)
+	ExitPrompt.Visible = true
+end)
 
 local KeyTimerBtn = AddRichAction(
 	pCrd,
@@ -1638,7 +1900,7 @@ end, true)
 AddRichAction(pCrd, "PRE • DISCORD", "Copiar Link de Discord", DISCORD_URL, "copiar el servidor oficial de Discord.", TxtSharp, CopyDiscord, true, PinkTheme.DiscordBlue)
 
 -- =========================
--- LÓGICA DE KEY: 100 TOQUES (<45s) + PIN + AUTOCOMPLETAR + QUEMAR + 3H
+-- LÓGICA DE KEY + CIERRE CON NOTIFICACIÓN Y CONFIRMACIÓN
 -- =========================
 local function ActivateHubSession(expTs, isRestored)
 	KeyAuth.ExpiryTime = expTs
@@ -1646,6 +1908,8 @@ local function ActivateHubSession(expTs, isRestored)
 	KeyPanel.Visible = false
 	Win.Visible = true
 	FloatMain.Visible = true
+	FpsPill.Visible = State.ShowFps
+	UpdateFovVisual()
 	ApplyStats()
 	local rem = math.max(0, expTs - os.time())
 	if isRestored then
@@ -1666,11 +1930,15 @@ local function ExpireKeySession()
 	State.Spin = false
 	State.Aim = false
 	State.AutoClick = false
+	State.HitboxExp = false
 	RestoreNoclip()
+	ClearHitboxes()
+	FovCircle.Visible = false
 	local h = Hum()
 	if h then h.PlatformStand = false end
 	Win.Visible = false
 	FloatMain.Visible = false
+	FpsPill.Visible = false
 	FloatAim.Visible = false
 	GenerateOneTimeKey()
 	PinShow.Text = "PIN DEL SISTEMA:  " .. KeyAuth.PinCode
@@ -1760,14 +2028,44 @@ ValidateBtn.MouseButton1Click:Connect(function()
 	end
 end)
 
-MinBtn.MouseButton1Click:Connect(function()
-	PlaySfx(SndTap)
+CloseBtn.MouseButton1Click:Connect(function()
+	PlaySfx(SndPing)
 	if not KeyAuth.Unlocked then return end
-	Win.Visible = false
-	FloatMain.Visible = true
+	Notify("KNY_HUB", "GRACIAS POR USAR KNY_HUB", PinkTheme.Accent)
+	ExitPrompt.Visible = true
 end)
 
-CloseBtn.MouseButton1Click:Connect(function()
+ExitYesBtn.MouseButton1Click:Connect(function()
+	PlaySfx(SndTap)
+	State.InfJump = false
+	State.Bhop = false
+	State.LowGrav = false
+	State.Noclip = false
+	State.Fly = false
+	State.Spin = false
+	State.Aim = false
+	State.AutoClick = false
+	State.HitboxExp = false
+	State.Esp = false
+	RestoreNoclip()
+	ClearHitboxes()
+	ClearEsp()
+	SetBright(false)
+	if State.FpsBoost then SetFpsBoost(false) end
+	Workspace.Gravity = OrigGravity
+	if Camera then Camera.FieldOfView = 70 end
+	local h = Hum()
+	if h then h.PlatformStand = false end
+	ScreenGui:Destroy()
+end)
+
+ExitNoBtn.MouseButton1Click:Connect(function()
+	PlaySfx(SndOk)
+	ExitPrompt.Visible = false
+	Notify("KNY_HUB", "Script abierto • Seguimos activos", ColOk)
+end)
+
+MinBtn.MouseButton1Click:Connect(function()
 	PlaySfx(SndTap)
 	if not KeyAuth.Unlocked then return end
 	Win.Visible = false
@@ -1786,6 +2084,7 @@ FloatAim.MouseButton1Click:Connect(function()
 	State.Aim = not State.Aim
 	FloatAim.Text = State.Aim and "MIRA: ON" or "MIRA: OFF"
 	FloatAim.TextColor3 = State.Aim and ColOk or ColWarn
+	UpdateFovVisual()
 	syncAimBtn(State.Aim)
 end)
 
@@ -1826,6 +2125,7 @@ lp.CharacterAdded:Connect(function()
 	ApplyStats()
 	if State.Noclip then PrepNoclip() end
 	if State.Esp then RebuildEsp() end
+	if State.HitboxExp then UpdateHitboxes() end
 	if State.Fly then
 		local h = Hum()
 		if h then h.PlatformStand = true end
@@ -1834,6 +2134,7 @@ end)
 
 Players.PlayerAdded:Connect(function()
 	if State.Esp then task.wait(0.6) RebuildEsp() end
+	if State.HitboxExp then task.wait(0.6) UpdateHitboxes() end
 end)
 
 Players.PlayerRemoving:Connect(function()
@@ -1870,9 +2171,24 @@ local loadElapsed = 0
 local loadDuration = 15.0
 local animT = 0
 local loadDone = false
+local fpsAccum = 0
+local fpsFrames = 0
+local currentFps = 60
 
 RunService.RenderStepped:Connect(function(dt)
 	animT += dt
+	fpsAccum += dt
+	fpsFrames += 1
+	if fpsAccum >= 0.4 then
+		currentFps = math.clamp(math.floor((fpsFrames / fpsAccum) + 0.5), 1, 999)
+		fpsAccum = 0
+		fpsFrames = 0
+		local fpsCol = currentFps >= 50 and ColOk or (currentFps >= 30 and ColPin or ColWarn)
+		TopFpsLbl.Text = currentFps .. " FPS"
+		TopFpsLbl.TextColor3 = fpsCol
+		FpsPill.Text = "FPS: " .. currentFps
+		FpsPill.TextColor3 = fpsCol
+	end
 
 	if KeyPanel and KeyPanel.Visible and KeyAuth.RunningTimer and not KeyAuth.TapsDone then
 		KeyAuth.Elapsed += dt
@@ -1938,10 +2254,18 @@ RunService.RenderStepped:Connect(function(dt)
 	MenuOrbit.Rotation = (MenuOrbit.Rotation + dt * 140) % 360
 	fRoseLeft.Rotation = (fRoseLeft.Rotation + dt * 45) % 360
 	fRoseRight.Rotation = (fRoseRight.Rotation - dt * 45) % 360
-	FloatMain.Size = UDim2.new(0, 134, 0, 42)
+	FloatMain.Size = UDim2.new(0, 138, 0, 44)
 	local sPulse = 1 + math.sin(animT * 3.2) * 0.03
 	FloatMain.TextSize = 11.5 * sPulse
 	FloatStroke.Transparency = 0.1 + (math.sin(animT * 4) + 1) * 0.12
+
+	if FovCircle.Visible then
+		if State.FovRgb then
+			FovStroke.Color = Color3.fromHSV((animT * 0.35) % 1, 0.85, 1)
+		else
+			FovStroke.Color = PinkTheme.Main
+		end
+	end
 
 	local h = Hum()
 	local r = Root()
@@ -1950,6 +2274,9 @@ RunService.RenderStepped:Connect(function(dt)
 		h.WalkSpeed = State.Speed
 		h.UseJumpPower = true
 		h.JumpPower = State.Jump
+		if State.Bhop and h.MoveDirection.Magnitude > 0.1 and h.FloorMaterial ~= Enum.Material.Air then
+			h:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
 	end
 
 	if State.Spin and r then
@@ -1986,3 +2313,4 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 end)
+ 
