@@ -1,4 +1,4 @@
- local Players = game:GetService("Players")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -55,7 +55,10 @@ local PinkTheme = {
 	Card = Color3.fromRGB(46, 22, 38),
 	Card2 = Color3.fromRGB(62, 30, 52),
 	DiscordBlue = Color3.fromRGB(59, 130, 246),
-	DiscordBlue2 = Color3.fromRGB(96, 165, 250)
+	DiscordBlue2 = Color3.fromRGB(96, 165, 250),
+	GoldMain = Color3.fromRGB(255, 204, 51),
+	GoldBright = Color3.fromRGB(255, 238, 153),
+	GoldDeep = Color3.fromRGB(161, 108, 13)
 }
 
 local TxtSharp = Color3.fromRGB(255, 252, 254)
@@ -80,7 +83,7 @@ local function Stroke(obj, col, th, tr)
 	return s
 end
 
-local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
+local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans, cDeep, cPetal, cMain, cCore)
 	local rose = Instance.new("Frame")
 	rose.Size = UDim2.new(0, sizePx, 0, sizePx)
 	rose.Position = UDim2.new(xScale, -sizePx * 0.5, yScale, -sizePx * 0.5)
@@ -101,7 +104,7 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
 		p.Position = UDim2.new(0.5, 0, 0.5, 0)
 		p.AnchorPoint = Vector2.new(0.15, 0.5)
 		p.Rotation = i * 60
-		p.BackgroundColor3 = (i % 2 == 0) and PinkTheme.RoseDeep or PinkTheme.RosePetal
+		p.BackgroundColor3 = (i % 2 == 0) and (cDeep or PinkTheme.RoseDeep) or (cPetal or PinkTheme.RosePetal)
 		p.BackgroundTransparency = t
 		p.BorderSizePixel = 0
 		p.ZIndex = zBase + 1
@@ -112,7 +115,7 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
 	local mid = Instance.new("Frame")
 	mid.Size = UDim2.new(0.56, 0, 0.56, 0)
 	mid.Position = UDim2.new(0.22, 0, 0.22, 0)
-	mid.BackgroundColor3 = PinkTheme.RosePetal
+	mid.BackgroundColor3 = cPetal or PinkTheme.RosePetal
 	mid.BackgroundTransparency = math.clamp(t - 0.06, 0, 0.9)
 	mid.BorderSizePixel = 0
 	mid.ZIndex = zBase + 2
@@ -122,7 +125,7 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
 	local inner = Instance.new("Frame")
 	inner.Size = UDim2.new(0.32, 0, 0.32, 0)
 	inner.Position = UDim2.new(0.34, 0, 0.34, 0)
-	inner.BackgroundColor3 = PinkTheme.Main
+	inner.BackgroundColor3 = cMain or PinkTheme.Main
 	inner.BackgroundTransparency = math.clamp(t - 0.1, 0, 0.9)
 	inner.BorderSizePixel = 0
 	inner.ZIndex = zBase + 3
@@ -132,7 +135,7 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans)
 	local core = Instance.new("Frame")
 	core.Size = UDim2.new(0.14, 0, 0.14, 0)
 	core.Position = UDim2.new(0.43, 0, 0.43, 0)
-	core.BackgroundColor3 = PinkTheme.RoseSoft
+	core.BackgroundColor3 = cCore or PinkTheme.RoseSoft
 	core.BackgroundTransparency = math.clamp(t - 0.14, 0, 0.9)
 	core.BorderSizePixel = 0
 	core.ZIndex = zBase + 4
@@ -259,23 +262,23 @@ local function ClearKeyExpiry()
 end
 
 -- =========================
--- 14 IDIOMAS DISPONIBLES
+-- 14 IDIOMAS COMPLETOS (MENÚ, CIERRE X, DISCORD, CRÉDITOS)
 -- =========================
 local Languages = {
-	{ code = "ES", name = "Español",    speed = "Velocidad", jump = "Salto", infJump = "Salto Infinito", noclip = "Noclip Seguro", fly = "Vuelo Libre", flySpd = "Velocidad Fly", aim = "Aim Assist", aimSm = "Suavidad Aim", aimRng = "Rango Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Guardar Posición", goPos = "Ir a Posición", tpNear = "TP Más Cercano", esp = "ESP Jugadores", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Rejoin Servidor", close = "Cerrar y Limpiar", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "EN", name = "English",    speed = "Speed", jump = "Jump", infJump = "Infinite Jump", noclip = "Safe Noclip", fly = "Free Fly", flySpd = "Fly Speed", aim = "Aim Assist", aimSm = "Aim Smooth", aimRng = "Aim Range", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Save Position", goPos = "Go to Position", tpNear = "TP Nearest Player", esp = "Player ESP", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Rejoin Server", close = "Close & Clean", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "PT", name = "Português",  speed = "Velocidade", jump = "Pulo", infJump = "Pulo Infinito", noclip = "Noclip Seguro", fly = "Voo Livre", flySpd = "Velocidade Fly", aim = "Aim Assist", aimSm = "Suavidade Aim", aimRng = "Alcance Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Salvar Posição", goPos = "Ir à Posição", tpNear = "TP Mais Próximo", esp = "ESP Jogadores", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Reentrar Servidor", close = "Fechar e Limpar", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "JA", name = "日本語",     speed = "速度", jump = "ジャンプ", infJump = "無限ジャンプ", noclip = "すり抜け", fly = "飛行", flySpd = "飛行速度", aim = "エイムアシスト", aimSm = "エイム滑らかさ", aimRng = "エイム範囲", clickTp = "クリックTP", autoClick = "オートクリック", savePos = "位置を保存", goPos = "保存位置へ移動", tpNear = "最寄プレイヤーTP", esp = "プレイヤーESP", bright = "フルブライト", antiAfk = "放置防止", rejoin = "再参加", close = "閉じて削除", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "KO", name = "한국어",     speed = "속도", jump = "점프", infJump = "무한 점프", noclip = "벽 통과", fly = "비행", flySpd = "비행 속도", aim = "에임 어시스트", aimSm = "에임 부드러움", aimRng = "에임 범위", clickTp = "클릭 TP", autoClick = "오토 클릭", savePos = "위치 저장", goPos = "저장 위치 이동", tpNear = "가장 가까운 TP", esp = "플레이어 ESP", bright = "밝기 최대", antiAfk = "잠수 방지", rejoin = "서버 재접속", close = "닫기 및 정리", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "FR", name = "Français",   speed = "Vitesse", jump = "Saut", infJump = "Saut Infini", noclip = "Noclip Sûr", fly = "Vol Libre", flySpd = "Vitesse Vol", aim = "Aim Assist", aimSm = "Fluidité Aim", aimRng = "Portée Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Sauver Position", goPos = "Aller Position", tpNear = "TP Plus Proche", esp = "ESP Joueurs", bright = "Pleine Lumière", antiAfk = "Anti-AFK", rejoin = "Rejoindre Serveur", close = "Fermer & Nettoyer", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "DE", name = "Deutsch",    speed = "Tempo", jump = "Sprung", infJump = "Unendlich Sprung", noclip = "Sicherer Noclip", fly = "Freier Flug", flySpd = "Flugtempo", aim = "Aim Assist", aimSm = "Aim Glätte", aimRng = "Aim Reichweite", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Pos Speichern", goPos = "Zur Pos Gehen", tpNear = "TP Nächster", esp = "Spieler ESP", bright = "Volles Licht", antiAfk = "Anti-AFK", rejoin = "Neu Verbinden", close = "Schließen & Löschen", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "IT", name = "Italiano",   speed = "Velocità", jump = "Salto", infJump = "Salto Infinito", noclip = "Noclip Sicuro", fly = "Volo Libero", flySpd = "Velocità Volo", aim = "Aim Assist", aimSm = "Fluidità Aim", aimRng = "Raggio Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Salva Posizione", goPos = "Vai Posizione", tpNear = "TP Più Vicino", esp = "ESP Giocatori", bright = "Luminosità Max", antiAfk = "Anti-AFK", rejoin = "Rientra Server", close = "Chiudi e Pulisci", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "RU", name = "Русский",    speed = "Скорость", jump = "Прыжок", infJump = "Беск. прыжок", noclip = "Сквозь стены", fly = "Полёт", flySpd = "Скорость полёта", aim = "Аим ассист", aimSm = "Плавность аима", aimRng = "Дальность аима", clickTp = "Клик ТП", autoClick = "Автоклик", savePos = "Сохранить точку", goPos = "К точке", tpNear = "ТП к ближайшему", esp = "ЕСП игроков", bright = "Яркость", antiAfk = "Анти-АФК", rejoin = "Перезайти", close = "Закрыть", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "AR", name = "العربية",    speed = "السرعة", jump = "القفز", infJump = "قفز لانهائي", noclip = "اختراق آمن", fly = "طيران حر", flySpd = "سرعة الطيران", aim = "مساعدة التصويب", aimSm = "نعومة التصويب", aimRng = "مدى التصويب", clickTp = "انتقال بالنقر", autoClick = "نقر تلقائي", savePos = "حفظ الموقع", goPos = "إلى الموقع", tpNear = "انتقال للأقرب", esp = "كشف اللاعبين", bright = "إضاءة كاملة", antiAfk = "منع الخمول", rejoin = "إعادة دخول", close = "إغلاق وتنظيف", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "HI", name = "हिन्दी",     speed = "गति", jump = "कूद", infJump = "अनंत कूद", noclip = "सेफ नोकलिप", fly = "उड़ान", flySpd = "उड़ान गति", aim = "एम असिस्ट", aimSm = "एम स्मूथनेस", aimRng = "एम रेंज", clickTp = "क्लिक टीपी", autoClick = "ऑटो क्लिक", savePos = "स्थान सहेजें", goPos = "स्थान पर जाएं", tpNear = "निकटतम टीपी", esp = "प्लेयर ईएसपी", bright = "फुल ब्राइट", antiAfk = "एंटी एएफके", rejoin = "सर्वर पुनः जुड़ें", close = "बंद करें", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "ZH", name = "中文",       speed = "速度", jump = "跳跃", infJump = "无限跳跃", noclip = "穿墙模式", fly = "自由飞行", flySpd = "飞行速度", aim = "辅助瞄准", aimSm = "瞄准平滑", aimRng = "瞄准范围", clickTp = "点击传送", autoClick = "自动点击", savePos = "保存位置", goPos = "前往位置", tpNear = "传送最近玩家", esp = "玩家透视", bright = "高亮视野", antiAfk = "防挂机", rejoin = "重新进服", close = "关闭并清理", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "TR", name = "Türkçe",     speed = "Hız", jump = "Zıplama", infJump = "Sonsuz Zıplama", noclip = "Güvenli Noclip", fly = "Serbest Uçuş", flySpd = "Uçuş Hızı", aim = "Aim Assist", aimSm = "Aim Yumuşaklık", aimRng = "Aim Menzili", clickTp = "Tıkla TP", autoClick = "Oto Tık", savePos = "Konum Kaydet", goPos = "Konuma Git", tpNear = "En Yakın TP", esp = "Oyuncu ESP", bright = "Tam Parlaklık", antiAfk = "Anti-AFK", rejoin = "Sunucuya Dön", close = "Kapat ve Temizle", creditsTitle = "Créditos a Kenny and Ian and Angel" },
-	{ code = "TL", name = "Tagalog",    speed = "Bilis", jump = "Talon", infJump = "Walang Hanggang Talon", noclip = "Safe Noclip", fly = "Malayang Lipad", flySpd = "Bilis ng Lipad", aim = "Aim Assist", aimSm = "Kinis ng Aim", aimRng = "Layong Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "I-save Pwesto", goPos = "Punta sa Pwesto", tpNear = "TP Pinakamalapit", esp = "Player ESP", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Muling Pumasok", close = "Isara at Linisin", creditsTitle = "Créditos a Kenny and Ian and Angel" }
+	{ code = "ES", name = "Español",    speed = "Velocidad", jump = "Salto", infJump = "Salto Infinito", noclip = "Noclip Seguro", fly = "Vuelo Libre", flySpd = "Velocidad Fly", aim = "Aim Assist", aimSm = "Suavidad Aim", aimRng = "Rango Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Guardar Posición", goPos = "Ir a Posición", tpNear = "TP Más Cercano", esp = "ESP Jugadores", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Rejoin Servidor", close = "Cerrar y Limpiar", exitAsk = "¿Estás seguro de que quieres cerrar el script?", exitYes = "SÍ, CERRAR", exitNo = "NO, QUEDARME", discordBtn = "COPIAR LINK DE DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CREADO POR: KENNY", testersLbl = "TESTERS DEL SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Arquitectura, UI & Sistemas KNY_HUB", testersSub = "Pruebas de élite y validación en vivo" },
+	{ code = "EN", name = "English",    speed = "Speed", jump = "Jump", infJump = "Infinite Jump", noclip = "Safe Noclip", fly = "Free Fly", flySpd = "Fly Speed", aim = "Aim Assist", aimSm = "Aim Smooth", aimRng = "Aim Range", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Save Position", goPos = "Go to Position", tpNear = "TP Nearest Player", esp = "Player ESP", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Rejoin Server", close = "Close & Clean", exitAsk = "Are you sure you want to close the script?", exitYes = "YES, CLOSE", exitNo = "NO, STAY", discordBtn = "COPY DISCORD LINK  •  discord.gg/vPabD5fM4", creatorLbl = "CREATED BY: KENNY", testersLbl = "SCRIPT TESTERS: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB Architecture, UI & Systems", testersSub = "Elite live testing & quality validation" },
+	{ code = "PT", name = "Português",  speed = "Velocidade", jump = "Pulo", infJump = "Pulo Infinito", noclip = "Noclip Seguro", fly = "Voo Livre", flySpd = "Velocidade Fly", aim = "Aim Assist", aimSm = "Suavidade Aim", aimRng = "Alcance Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Salvar Posição", goPos = "Ir à Posição", tpNear = "TP Mais Próximo", esp = "ESP Jogadores", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Reentrar Servidor", close = "Fechar e Limpar", exitAsk = "Tem certeza de que deseja fechar o script?", exitYes = "SIM, FECHAR", exitNo = "NÃO, FICAR", discordBtn = "COPIAR LINK DO DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CRIADO POR: KENNY", testersLbl = "TESTERS DO SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Arquitetura, UI e Sistemas KNY_HUB", testersSub = "Testes de elite e validação ao vivo" },
+	{ code = "JA", name = "日本語",     speed = "速度", jump = "ジャンプ", infJump = "無限ジャンプ", noclip = "すり抜け", fly = "飛行", flySpd = "飛行速度", aim = "エイムアシスト", aimSm = "エイム滑らかさ", aimRng = "エイム範囲", clickTp = "クリックTP", autoClick = "オートクリック", savePos = "位置を保存", goPos = "保存位置へ移動", tpNear = "最寄プレイヤーTP", esp = "プレイヤーESP", bright = "フルブライト", antiAfk = "放置防止", rejoin = "再参加", close = "閉じて削除", exitAsk = "スクリプトを終了しますか？", exitYes = "はい、閉じる", exitNo = "いいえ、残る", discordBtn = "DISCORDリンクをコピー  •  discord.gg/vPabD5fM4", creatorLbl = "作成者: KENNY", testersLbl = "スクリプトテスター: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB UI・システム設計", testersSub = "精鋭テスターによる実戦検証" },
+	{ code = "KO", name = "한국어",     speed = "속도", jump = "점프", infJump = "무한 점프", noclip = "벽 통과", fly = "비행", flySpd = "비행 속도", aim = "에임 어시스트", aimSm = "에임 부드러움", aimRng = "에임 범위", clickTp = "클릭 TP", autoClick = "오토 클릭", savePos = "위치 저장", goPos = "저장 위치 이동", tpNear = "가장 가까운 TP", esp = "플레이어 ESP", bright = "밝기 최대", antiAfk = "잠수 방지", rejoin = "서버 재접속", close = "닫기 및 정리", exitAsk = "스크립트를 정말 닫으시겠습니까?", exitYes = "예, 닫기", exitNo = "아니요, 유지", discordBtn = "DISCORD 링크 복사  •  discord.gg/vPabD5fM4", creatorLbl = "제작자: KENNY", testersLbl = "스크립트 테스터: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB UI 및 시스템 제작", testersSub = "최고의 실시간 테스트 검증" },
+	{ code = "FR", name = "Français",   speed = "Vitesse", jump = "Saut", infJump = "Saut Infini", noclip = "Noclip Sûr", fly = "Vol Libre", flySpd = "Vitesse Vol", aim = "Aim Assist", aimSm = "Fluidité Aim", aimRng = "Portée Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Sauver Position", goPos = "Aller Position", tpNear = "TP Plus Proche", esp = "ESP Joueurs", bright = "Pleine Lumière", antiAfk = "Anti-AFK", rejoin = "Rejoindre Serveur", close = "Fermer & Nettoyer", exitAsk = "Voulez-vous vraiment fermer le script ?", exitYes = "OUI, FERMER", exitNo = "NON, RESTER", discordBtn = "COPIER LIEN DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CRÉÉ PAR : KENNY", testersLbl = "TESTEURS DU SCRIPT : EL MEAN LOXO, ANGEL", creatorSub = "Architecture, UI et Systèmes KNY_HUB", testersSub = "Tests d'élite et validation en direct" },
+	{ code = "DE", name = "Deutsch",    speed = "Tempo", jump = "Sprung", infJump = "Unendlich Sprung", noclip = "Sicherer Noclip", fly = "Freier Flug", flySpd = "Flugtempo", aim = "Aim Assist", aimSm = "Aim Glätte", aimRng = "Aim Reichweite", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Pos Speichern", goPos = "Zur Pos Gehen", tpNear = "TP Nächster", esp = "Spieler ESP", bright = "Volles Licht", antiAfk = "Anti-AFK", rejoin = "Neu Verbinden", close = "Schließen & Löschen", exitAsk = "Möchtest du das Skript wirklich schließen?", exitYes = "JA, SCHLIESSEN", exitNo = "NEIN, BLEIBEN", discordBtn = "DISCORD-LINK KOPIEREN  •  discord.gg/vPabD5fM4", creatorLbl = "ERSTELLT VON: KENNY", testersLbl = "SKRIPT-TESTER: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB Architektur, UI & Systeme", testersSub = "Live-Tests und Validierung" },
+	{ code = "IT", name = "Italiano",   speed = "Velocità", jump = "Salto", infJump = "Salto Infinito", noclip = "Noclip Sicuro", fly = "Volo Libero", flySpd = "Velocità Volo", aim = "Aim Assist", aimSm = "Fluidità Aim", aimRng = "Raggio Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Salva Posizione", goPos = "Vai Posizione", tpNear = "TP Più Vicino", esp = "ESP Giocatori", bright = "Luminosità Max", antiAfk = "Anti-AFK", rejoin = "Rientra Server", close = "Chiudi e Pulisci", exitAsk = "Vuoi davvero chiudere lo script?", exitYes = "SÌ, CHIUDI", exitNo = "NO, RESTA", discordBtn = "COPIA LINK DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CREATO DA: KENNY", testersLbl = "TESTER DELLO SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Architettura, UI e Sistemi KNY_HUB", testersSub = "Test dal vivo e validazione" },
+	{ code = "RU", name = "Русский",    speed = "Скорость", jump = "Прыжок", infJump = "Беск. прыжок", noclip = "Сквозь стены", fly = "Полёт", flySpd = "Скорость полёта", aim = "Аим ассист", aimSm = "Плавность аима", aimRng = "Дальность аима", clickTp = "Клик ТП", autoClick = "Автоклик", savePos = "Сохранить точку", goPos = "К точке", tpNear = "ТП к ближайшему", esp = "ЕСП игроков", bright = "Яркость", antiAfk = "Анти-АФК", rejoin = "Перезайти", close = "Закрыть", exitAsk = "Вы уверены, что хотите закрыть скрипт?", exitYes = "ДА, ЗАКРЫТЬ", exitNo = "НЕТ, ОСТАТЬСЯ", discordBtn = "КОПИРОВАТЬ DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "СОЗДАТЕЛЬ: KENNY", testersLbl = "ТЕСТЕРЫ СКРИПТА: EL MEAN LOXO, ANGEL", creatorSub = "Архитектура и UI KNY_HUB", testersSub = "Тестирование и проверка" },
+	{ code = "AR", name = "العربية",    speed = "السرعة", jump = "القفز", infJump = "قفز لانهائي", noclip = "اختراق آمن", fly = "طيران حر", flySpd = "سرعة الطيران", aim = "مساعدة التصويب", aimSm = "نعومة التصويب", aimRng = "مدى التصويب", clickTp = "انتقال بالنقر", autoClick = "نقر تلقائي", savePos = "حفظ الموقع", goPos = "إلى الموقع", tpNear = "انتقال للأقرب", esp = "كشف اللاعبين", bright = "إضاءة كاملة", antiAfk = "منع الخمول", rejoin = "إعادة دخول", close = "إغلاق وتنظيف", exitAsk = "هل أنت متأكد أنك تريد إغلاق السكربت؟", exitYes = "نعم، إغلاق", exitNo = "لا، البقاء", discordBtn = "نسخ رابط ديسكورد  •  discord.gg/vPabD5fM4", creatorLbl = "تم الإنشاء بواسطة: KENNY", testersLbl = "مختبرو السكربت: EL MEAN LOXO, ANGEL", creatorSub = "تصميم وأنظمة KNY_HUB", testersSub = "اختبار مباشر وتحقق عالي" },
+	{ code = "HI", name = "हिन्दी",     speed = "गति", jump = "कूद", infJump = "अनंत कूद", noclip = "सेफ नोकलिप", fly = "उड़ान", flySpd = "उड़ान गति", aim = "एम असिस्ट", aimSm = "एम स्मूथनेस", aimRng = "एम रेंज", clickTp = "क्लिक टीपी", autoClick = "ऑटो क्लिक", savePos = "स्थान सहेजें", goPos = "स्थान पर जाएं", tpNear = "निकटतम टीपी", esp = "प्लेयर ईएसपी", bright = "फुल ब्राइट", antiAfk = "एंटी एएफके", rejoin = "सर्वर पुनः जुड़ें", close = "बंद करें", exitAsk = "क्या आप वाकई स्क्रिप्ट बंद करना चाहते हैं?", exitYes = "हाँ, बंद करें", exitNo = "नहीं, रहें", discordBtn = "डिस्कॉर्ड लिंक कॉपी करें  •  discord.gg/vPabD5fM4", creatorLbl = "निर्माता: KENNY", testersLbl = "स्क्रिप्ट टेस्टर्स: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB UI और सिस्टम", testersSub = "लाइव टेस्टिंग और जांच" },
+	{ code = "ZH", name = "中文",       speed = "速度", jump = "跳跃", infJump = "无限跳跃", noclip = "穿墙模式", fly = "自由飞行", flySpd = "飞行速度", aim = "辅助瞄准", aimSm = "瞄准平滑", aimRng = "瞄准范围", clickTp = "点击传送", autoClick = "自动点击", savePos = "保存位置", goPos = "前往位置", tpNear = "传送最近玩家", esp = "玩家透视", bright = "高亮视野", antiAfk = "防挂机", rejoin = "重新进服", close = "关闭并清理", exitAsk = "确定要关闭脚本吗？", exitYes = "是的，关闭", exitNo = "不，保留", discordBtn = "复制 DISCORD 链接  •  discord.gg/vPabD5fM4", creatorLbl = "创作者: KENNY", testersLbl = "脚本测试员: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB 界面与系统", testersSub = "实时测试与验证" },
+	{ code = "TR", name = "Türkçe",     speed = "Hız", jump = "Zıplama", infJump = "Sonsuz Zıplama", noclip = "Güvenli Noclip", fly = "Serbest Uçuş", flySpd = "Uçuş Hızı", aim = "Aim Assist", aimSm = "Aim Yumuşaklık", aimRng = "Aim Menzili", clickTp = "Tıkla TP", autoClick = "Oto Tık", savePos = "Konum Kaydet", goPos = "Konuma Git", tpNear = "En Yakın TP", esp = "Oyuncu ESP", bright = "Tam Parlaklık", antiAfk = "Anti-AFK", rejoin = "Sunucuya Dön", close = "Kapat ve Temizle", exitAsk = "Scripti kapatmak istediğine emin misin?", exitYes = "EVET, KAPAT", exitNo = "HAYIR, KAL", discordBtn = "DISCORD LİNKİNİ KOPYALA  •  discord.gg/vPabD5fM4", creatorLbl = "YAPAN: KENNY", testersLbl = "SCRIPT TESTERLARI: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB Mimari ve Arayüz", testersSub = "Canlı test ve doğrulama" },
+	{ code = "TL", name = "Tagalog",    speed = "Bilis", jump = "Talon", infJump = "Walang Hanggang Talon", noclip = "Safe Noclip", fly = "Malayang Lipad", flySpd = "Bilis ng Lipad", aim = "Aim Assist", aimSm = "Kinis ng Aim", aimRng = "Layong Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "I-save Pwesto", goPos = "Punta sa Pwesto", tpNear = "TP Pinakamalapit", esp = "Player ESP", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Muling Pumasok", close = "Isara at Linisin", exitAsk = "Sigurado ka bang gusto mong isara ang script?", exitYes = "OO, ISARA", exitNo = "HINDI, MANATILI", discordBtn = "KOPYAHIN ANG DISCORD LINK  •  discord.gg/vPabD5fM4", creatorLbl = "GINAWA NI: KENNY", testersLbl = "MGA TESTER NG SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB Disenyo at Sistema", testersSub = "Live testing at beripikasyon" }
 }
 
 local CurLang = Languages[1]
@@ -313,7 +316,7 @@ local function PlaySfx(s)
 end
 
 -- =========================
--- GUI PRINCIPAL + NOTIFICACIONES ESPECIALES + CÍRCULO FOV
+-- GUI PRINCIPAL + NOTIFICACIONES CON ROSA REAL + CÍRCULO FOV
 -- =========================
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = SCRIPT_TAG
@@ -334,8 +337,8 @@ Round(FovCircle, 999)
 local FovStroke = Stroke(FovCircle, PinkTheme.Main, 2.2, 0.1)
 
 local ToastStack = Instance.new("Frame")
-ToastStack.Size = UDim2.new(0, 326, 1, -24)
-ToastStack.Position = UDim2.new(1, -338, 0, 12)
+ToastStack.Size = UDim2.new(0, 332, 1, -24)
+ToastStack.Position = UDim2.new(1, -344, 0, 12)
 ToastStack.BackgroundTransparency = 1
 ToastStack.ZIndex = 95
 ToastStack.Parent = ScreenGui
@@ -346,12 +349,14 @@ ToastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 ToastLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 ToastLayout.Parent = ToastStack
 
+local ActiveRosePetals = {}
+
 local function Notify(title, msg, col, isErr)
 	PlaySfx(isErr and SndErr or SndPing)
 	local accent = col or PinkTheme.Accent
 
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(1, 0, 0, 76)
+	card.Size = UDim2.new(1, 0, 0, 78)
 	card.Position = UDim2.new(0.28, 0, 0, 0)
 	card.BackgroundColor3 = PinkTheme.Bg
 	card.BackgroundTransparency = 0.03
@@ -364,48 +369,42 @@ local function Notify(title, msg, col, isErr)
 	local topRibbon = Instance.new("Frame")
 	topRibbon.Size = UDim2.new(1, 0, 0, 24)
 	topRibbon.BackgroundColor3 = accent
-	topRibbon.BackgroundTransparency = 0.82
+	topRibbon.BackgroundTransparency = 0.84
 	topRibbon.BorderSizePixel = 0
 	topRibbon.ZIndex = 96
 	topRibbon.Parent = card
 
-	local bar = Instance.new("Frame")
-	bar.Size = UDim2.new(0, 6, 1, -12)
-	bar.Position = UDim2.new(0, 7, 0, 6)
-	bar.BackgroundColor3 = accent
-	bar.ZIndex = 97
-	bar.Parent = card
-	Round(bar, 4)
-
-	local roseTag = Instance.new("TextLabel")
-	roseTag.Size = UDim2.new(0, 62, 0, 16)
-	roseTag.Position = UDim2.new(1, -70, 0, 6)
-	roseTag.BackgroundColor3 = PinkTheme.Card
-	roseTag.Font = Enum.Font.GothamBlack
-	roseTag.TextSize = 8
-	roseTag.TextColor3 = accent
-	roseTag.Text = isErr and "✿ ALERTA" or "✿ KNY ROSA"
-	roseTag.ZIndex = 98
-	roseTag.Parent = card
-	Round(roseTag, 6)
-	Stroke(roseTag, accent, 1, 0.35)
+	-- Emblema real de rosa animada (sin emojis feos)
+	local _, nPetals = BuildRoseFlower(
+		card,
+		34,
+		0.075,
+		0.48,
+		97,
+		0.08,
+		isErr and Color3.fromRGB(153, 27, 60) or PinkTheme.RoseDeep,
+		isErr and Color3.fromRGB(251, 113, 133) or PinkTheme.RosePetal,
+		accent,
+		PinkTheme.RoseSoft
+	)
+	table.insert(ActiveRosePetals, nPetals)
 
 	local l1 = Instance.new("TextLabel")
-	l1.Size = UDim2.new(1, -94, 0, 18)
-	l1.Position = UDim2.new(0, 19, 0, 5)
+	l1.Size = UDim2.new(1, -68, 0, 18)
+	l1.Position = UDim2.new(0, 46, 0, 5)
 	l1.BackgroundTransparency = 1
 	l1.Font = Enum.Font.GothamBlack
 	l1.TextSize = 11
 	l1.TextColor3 = accent
 	l1.TextXAlignment = Enum.TextXAlignment.Left
 	l1.TextTruncate = Enum.TextTruncate.AtEnd
-	l1.Text = "✦ " .. tostring(title)
-	l1.ZIndex = 97
+	l1.Text = tostring(title)
+	l1.ZIndex = 98
 	l1.Parent = card
 
 	local l2 = Instance.new("TextLabel")
-	l2.Size = UDim2.new(1, -28, 0, 36)
-	l2.Position = UDim2.new(0, 19, 0, 26)
+	l2.Size = UDim2.new(1, -58, 0, 38)
+	l2.Position = UDim2.new(0, 46, 0, 25)
 	l2.BackgroundTransparency = 1
 	l2.Font = Enum.Font.GothamBold
 	l2.TextSize = 10
@@ -414,7 +413,7 @@ local function Notify(title, msg, col, isErr)
 	l2.TextXAlignment = Enum.TextXAlignment.Left
 	l2.TextYAlignment = Enum.TextYAlignment.Top
 	l2.Text = tostring(msg)
-	l2.ZIndex = 97
+	l2.ZIndex = 98
 	l2.Parent = card
 
 	local lifeBg = Instance.new("Frame")
@@ -443,6 +442,11 @@ local function Notify(title, msg, col, isErr)
 	}):Play()
 
 	task.delay(3.45, function()
+		for i = #ActiveRosePetals, 1, -1 do
+			if ActiveRosePetals[i] == nPetals then
+				table.remove(ActiveRosePetals, i)
+			end
+		end
 		if card and card.Parent then
 			TweenService:Create(card, TweenInfo.new(0.22), {
 				BackgroundTransparency = 1,
@@ -527,7 +531,7 @@ LTitle.Font = Enum.Font.GothamBlack
 LTitle.TextSize = 19
 LTitle.TextColor3 = TxtSharp
 LTitle.TextXAlignment = Enum.TextXAlignment.Left
-LTitle.Text = "KNY_HUB  ✿  ROSES EDITION"
+LTitle.Text = "KNY_HUB  •  ROSES EDITION"
 LTitle.ZIndex = 126
 LTitle.Parent = LoadBox
 
@@ -582,7 +586,7 @@ LPct.TextColor3 = ColOk
 LPct.TextXAlignment = Enum.TextXAlignment.Right
 LPct.Text = "0%"
 LPct.ZIndex = 126
-LStatus.Parent = LoadBox
+LPct.Parent = LoadBox
 
 local LTime = Instance.new("TextLabel")
 LTime.Size = UDim2.new(1, -24, 0, 20)
@@ -907,29 +911,8 @@ for _, lg in ipairs(Languages) do
 	end)
 end
 
-BtnYes.MouseButton1Click:Connect(function()
-	PlaySfx(SndOk)
-	ConfirmBox.Visible = false
-	LangWin.Visible = false
-	ApplyLanguage(PendingLang)
-	Notify("KNY_HUB", "Idioma: " .. PendingLang.name, ColOk)
-end)
-
-BtnNo.MouseButton1Click:Connect(function()
-	PlaySfx(SndTap)
-	ConfirmBox.Visible = false
-	ApplyLanguage(Languages[1])
-	Notify("KNY_HUB", "Se mantiene en Español", ColPin)
-end)
-
-LangClose.MouseButton1Click:Connect(function()
-	PlaySfx(SndTap)
-	ConfirmBox.Visible = false
-	LangWin.Visible = false
-end)
-
 -- =========================
--- PANTALLITA BONITA DE CIERRE AL PRESIONAR X (SÍ / NO)
+-- PANTALLITA BONITA DE CIERRE AL PRESIONAR X (TRADUCIBLE)
 -- =========================
 local ExitPrompt = Instance.new("Frame")
 ExitPrompt.Size = UDim2.new(0, 344, 0, 186)
@@ -960,7 +943,7 @@ ExitBadge.Font = Enum.Font.GothamBlack
 ExitBadge.TextSize = 11
 ExitBadge.TextColor3 = PinkTheme.Accent
 ExitBadge.TextXAlignment = Enum.TextXAlignment.Left
-ExitBadge.Text = "✿  KNY_HUB  •  CONFIRMACIÓN"
+ExitBadge.Text = "KNY_HUB  •  CONFIRMACIÓN"
 ExitBadge.ZIndex = 107
 ExitBadge.Parent = ExitHeader
 
@@ -972,7 +955,7 @@ ExitQuestion.Font = Enum.Font.GothamBlack
 ExitQuestion.TextSize = 13
 ExitQuestion.TextColor3 = TxtSharp
 ExitQuestion.TextWrapped = true
-ExitQuestion.Text = "¿Estás seguro de que quieres cerrar el script?"
+ExitQuestion.Text = CurLang.exitAsk
 ExitQuestion.ZIndex = 107
 ExitQuestion.Parent = ExitPrompt
 
@@ -983,7 +966,7 @@ ExitYesBtn.BackgroundColor3 = ColWarn
 ExitYesBtn.Font = Enum.Font.GothamBlack
 ExitYesBtn.TextSize = 12
 ExitYesBtn.TextColor3 = TxtSharp
-ExitYesBtn.Text = "SÍ, CERRAR"
+ExitYesBtn.Text = CurLang.exitYes
 ExitYesBtn.ZIndex = 107
 ExitYesBtn.Parent = ExitPrompt
 Round(ExitYesBtn, 10)
@@ -996,11 +979,17 @@ ExitNoBtn.BackgroundColor3 = PinkTheme.Main
 ExitNoBtn.Font = Enum.Font.GothamBlack
 ExitNoBtn.TextSize = 12
 ExitNoBtn.TextColor3 = TxtSharp
-ExitNoBtn.Text = "NO, QUEDARME"
+ExitNoBtn.Text = CurLang.exitNo
 ExitNoBtn.ZIndex = 107
 ExitNoBtn.Parent = ExitPrompt
 Round(ExitNoBtn, 10)
 Stroke(ExitNoBtn, ColOk, 1.2, 0.2)
+
+OnLangChange(function(lg)
+	ExitQuestion.Text = lg.exitAsk
+	ExitYesBtn.Text = lg.exitYes
+	ExitNoBtn.Text = lg.exitNo
+end)
 
 -- =========================
 -- BOTÓN FLOTANTE HERMOSO Y ANIMADO + CONTADOR FPS EN TIEMPO REAL
@@ -1130,7 +1119,7 @@ WinTitle.Font = Enum.Font.GothamBlack
 WinTitle.TextSize = 14
 WinTitle.TextColor3 = TxtSharp
 WinTitle.TextXAlignment = Enum.TextXAlignment.Left
-WinTitle.Text = "KNY_HUB  ✿  ROSES"
+WinTitle.Text = "KNY_HUB  •  ROSES"
 WinTitle.ZIndex = 23
 WinTitle.Parent = Top
 
@@ -1190,11 +1179,15 @@ DiscordTopBtn.BackgroundColor3 = PinkTheme.DiscordBlue
 DiscordTopBtn.Font = Enum.Font.GothamBlack
 DiscordTopBtn.TextSize = 10
 DiscordTopBtn.TextColor3 = TxtSharp
-DiscordTopBtn.Text = "COPIAR LINK DE DISCORD  •  discord.gg/vPabD5fM4"
+DiscordTopBtn.Text = CurLang.discordBtn
 DiscordTopBtn.ZIndex = 23
 DiscordTopBtn.Parent = Win
 Round(DiscordTopBtn, 8)
 Stroke(DiscordTopBtn, PinkTheme.DiscordBlue2, 1.3, 0)
+
+OnLangChange(function(lg)
+	DiscordTopBtn.Text = lg.discordBtn
+end)
 
 local Tabs = Instance.new("Frame")
 Tabs.Size = UDim2.new(1, -16, 0, 28)
@@ -1530,6 +1523,87 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 	return btn
 end
 
+-- Tarjeta dorada especial separada para Creador y Testers
+local function AddGoldCreditCard(page, roleKey, subKey, isMainCreator, onTap)
+	local card = Instance.new("Frame")
+	card.Size = UDim2.new(1, 0, 0, 74)
+	card.BackgroundColor3 = Color3.fromRGB(36, 24, 6)
+	card.BackgroundTransparency = 0.04
+	card.ClipsDescendants = true
+	card.ZIndex = 23
+	card.Parent = page
+	Round(card, 12)
+	Stroke(card, isMainCreator and PinkTheme.GoldBright or PinkTheme.GoldMain, 2, 0)
+
+	local topBanner = Instance.new("Frame")
+	topBanner.Size = UDim2.new(1, 0, 0, 22)
+	topBanner.BackgroundColor3 = PinkTheme.GoldMain
+	topBanner.BackgroundTransparency = 0.78
+	topBanner.BorderSizePixel = 0
+	topBanner.ZIndex = 23
+	topBanner.Parent = card
+
+	local goldBar = Instance.new("Frame")
+	goldBar.Size = UDim2.new(0, 6, 1, -14)
+	goldBar.Position = UDim2.new(0, 8, 0, 7)
+	goldBar.BackgroundColor3 = PinkTheme.GoldBright
+	goldBar.ZIndex = 24
+	goldBar.Parent = card
+	Round(goldBar, 3)
+
+	local crown = Instance.new("Frame")
+	crown.Size = UDim2.new(0, 24, 0, 24)
+	crown.Position = UDim2.new(1, -34, 0.5, -12)
+	crown.BackgroundColor3 = PinkTheme.GoldMain
+	crown.BackgroundTransparency = 0.15
+	crown.ZIndex = 24
+	crown.Parent = card
+	Round(crown, 12)
+	Stroke(crown, PinkTheme.GoldBright, 1.5, 0)
+
+	local lblMain = Instance.new("TextLabel")
+	lblMain.Size = UDim2.new(1, -56, 0, 24)
+	lblMain.Position = UDim2.new(0, 20, 0, 10)
+	lblMain.BackgroundTransparency = 1
+	lblMain.Font = Enum.Font.GothamBlack
+	lblMain.TextSize = 12
+	lblMain.TextColor3 = PinkTheme.GoldBright
+	lblMain.TextXAlignment = Enum.TextXAlignment.Left
+	lblMain.TextTruncate = Enum.TextTruncate.AtEnd
+	lblMain.Text = tostring(CurLang[roleKey] or roleKey)
+	lblMain.ZIndex = 24
+	lblMain.Parent = card
+
+	local lblSub = Instance.new("TextLabel")
+	lblSub.Size = UDim2.new(1, -56, 0, 18)
+	lblSub.Position = UDim2.new(0, 20, 0, 38)
+	lblSub.BackgroundTransparency = 1
+	lblSub.Font = Enum.Font.GothamBold
+	lblSub.TextSize = 9
+	lblSub.TextColor3 = PinkTheme.GoldMain
+	lblSub.TextXAlignment = Enum.TextXAlignment.Left
+	lblSub.TextTruncate = Enum.TextTruncate.AtEnd
+	lblSub.Text = tostring(CurLang[subKey] or subKey)
+	lblSub.ZIndex = 24
+	lblSub.Parent = card
+
+	OnLangChange(function(lg)
+		lblMain.Text = tostring(lg[roleKey] or roleKey)
+		lblSub.Text = tostring(lg[subKey] or subKey)
+	end)
+
+	local hit = Instance.new("TextButton")
+	hit.Size = UDim2.new(1, 0, 1, 0)
+	hit.BackgroundTransparency = 1
+	hit.Text = ""
+	hit.ZIndex = 25
+	hit.Parent = card
+	hit.MouseButton1Click:Connect(function()
+		PlaySfx(SndOk)
+		if onTap then onTap() end
+	end)
+end
+
 -- =========================
 -- ESTADO Y FUNCIONES CORREGIDAS
 -- =========================
@@ -1837,12 +1911,12 @@ OpenTab("MOVER")
 AddRichAction(
 	pMove,
 	"DISCORD • COMUNIDAD",
-	"Copiar Link de Discord (discord.gg/vPabD5fM4)",
+	"discordBtn",
 	"Opcional • No obligatorio",
 	"copiar el enlace oficial de Discord al portapapeles.",
 	TxtSharp,
 	CopyDiscord,
-	true,
+	false,
 	PinkTheme.DiscordBlue
 )
 
@@ -1943,14 +2017,40 @@ local KeyTimerBtn = AddRichAction(
 	true
 )
 
-AddRichAction(pCrd, "PRE • KNY_HUB", "Créditos a Kenny and Ian and Angel", "Equipo oficial del hub", "mostrar los créditos de KNY_HUB.", PinkTheme.Accent, function()
-	Notify("KNY_HUB", "Créditos a Kenny and Ian and Angel", PinkTheme.Accent)
-end, true)
-AddRichAction(pCrd, "PRE • DISCORD", "Copiar Link de Discord", DISCORD_URL, "copiar el servidor oficial de Discord.", TxtSharp, CopyDiscord, true, PinkTheme.DiscordBlue)
+AddGoldCreditCard(pCrd, "creatorLbl", "creatorSub", true, function()
+	Notify("CREADOR OFICIAL", CurLang.creatorLbl, PinkTheme.GoldBright)
+end)
+
+AddGoldCreditCard(pCrd, "testersLbl", "testersSub", false, function()
+	Notify("TESTERS DE ÉLITE", CurLang.testersLbl, PinkTheme.GoldMain)
+end)
+
+AddRichAction(pCrd, "PRE • DISCORD", "discordBtn", DISCORD_URL, "copiar el servidor oficial de Discord.", TxtSharp, CopyDiscord, false, PinkTheme.DiscordBlue)
 
 -- =========================
--- LÓGICA DE KEY + CIERRE CON NOTIFICACIÓN Y CONFIRMACIÓN
+-- CONEXIÓN DE IDIOMAS + LÓGICA DE KEY + CIERRE
 -- =========================
+BtnYes.MouseButton1Click:Connect(function()
+	PlaySfx(SndOk)
+	ConfirmBox.Visible = false
+	LangWin.Visible = false
+	ApplyLanguage(PendingLang)
+	Notify("KNY_HUB", "Idioma: " .. PendingLang.name, ColOk)
+end)
+
+BtnNo.MouseButton1Click:Connect(function()
+	PlaySfx(SndTap)
+	ConfirmBox.Visible = false
+	ApplyLanguage(Languages[1])
+	Notify("KNY_HUB", "Se mantiene en Español", ColPin)
+end)
+
+LangClose.MouseButton1Click:Connect(function()
+	PlaySfx(SndTap)
+	ConfirmBox.Visible = false
+	LangWin.Visible = false
+end)
+
 local function ActivateHubSession(expTs, isRestored)
 	KeyAuth.ExpiryTime = expTs
 	KeyAuth.Unlocked = true
@@ -2247,6 +2347,15 @@ RunService.RenderStepped:Connect(function(dt)
 		TopFpsLbl.TextColor3 = fpsCol
 		FpsPill.Text = "FPS: " .. currentFps
 		FpsPill.TextColor3 = fpsCol
+	end
+
+	for i = #ActiveRosePetals, 1, -1 do
+		local pFrame = ActiveRosePetals[i]
+		if pFrame and pFrame.Parent then
+			pFrame.Rotation = (pFrame.Rotation + dt * 95) % 360
+		else
+			table.remove(ActiveRosePetals, i)
+		end
 	end
 
 	if KeyPanel and KeyPanel.Visible and KeyAuth.RunningTimer and not KeyAuth.TapsDone then
