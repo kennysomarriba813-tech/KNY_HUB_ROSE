@@ -12,11 +12,12 @@ local playerGui = lp:WaitForChild("PlayerGui")
 local Camera = Workspace.CurrentCamera
 
 local SCRIPT_NAME = "KNY_HUB"
-local SCRIPT_TAG = "KNY_HUB_V15_BYPASS_ROSE"
+local SCRIPT_TAG = "KNY_HUB_V15_DUSTY_ROSE"
 local DISCORD_URL = "https://discord.gg/vPabD5fM4"
 local KEY_DURATION_SEC = 3 * 60 * 60
 local SAVE_FILE = "KNY_HUB_V15_KEY_" .. tostring(lp.UserId) .. ".json"
-local ROSE_BG_ASSET_ID = ""
+-- Pon aquí tu "rbxassetid://TU_ID" cuando subas la imagen de la rosa a Roblox
+local ROSE_IMAGE_ID = ""
 
 local GuiHost = playerGui
 pcall(function()
@@ -44,32 +45,34 @@ pcall(function()
 	end
 end)
 
--- Paleta rosa vibrante V1.5 para toda la interfaz
+-- Paleta V1.5 con fondo rosado medio apagado (equilibrado, ni chillón ni oscuro apagado)
 local PinkTheme = {
-	Main = Color3.fromRGB(255, 36, 138),
-	Hot = Color3.fromRGB(255, 82, 168),
-	Accent = Color3.fromRGB(255, 164, 214),
-	RoseShadow = Color3.fromRGB(98, 8, 50),
-	RoseDeep = Color3.fromRGB(168, 16, 86),
-	RosePetal = Color3.fromRGB(255, 92, 174),
-	RoseMid = Color3.fromRGB(255, 148, 206),
-	RoseSoft = Color3.fromRGB(255, 224, 242),
-	Bg = Color3.fromRGB(24, 8, 18),
-	Panel = Color3.fromRGB(37, 13, 28),
-	Card = Color3.fromRGB(52, 19, 39),
-	Card2 = Color3.fromRGB(70, 27, 53),
+	Main = Color3.fromRGB(224, 92, 142),
+	Hot = Color3.fromRGB(235, 118, 162),
+	Accent = Color3.fromRGB(244, 174, 200),
+	LeafDeep = Color3.fromRGB(48, 92, 42),
+	LeafMid = Color3.fromRGB(74, 128, 58),
+	RoseShadow = Color3.fromRGB(132, 56, 86),
+	RoseDeep = Color3.fromRGB(178, 84, 120),
+	RosePetal = Color3.fromRGB(228, 136, 172),
+	RoseMid = Color3.fromRGB(240, 164, 194),
+	RoseSoft = Color3.fromRGB(252, 224, 235),
+	Bg = Color3.fromRGB(82, 44, 60),
+	Panel = Color3.fromRGB(102, 56, 75),
+	Card = Color3.fromRGB(122, 69, 91),
+	Card2 = Color3.fromRGB(144, 84, 109),
 	DiscordBlue = Color3.fromRGB(59, 130, 246),
 	DiscordBlue2 = Color3.fromRGB(96, 165, 250),
-	GoldMain = Color3.fromRGB(255, 204, 51),
-	GoldBright = Color3.fromRGB(255, 238, 153),
-	GoldDeep = Color3.fromRGB(161, 108, 13)
+	GoldMain = Color3.fromRGB(245, 198, 72),
+	GoldBright = Color3.fromRGB(255, 232, 156),
+	GoldDeep = Color3.fromRGB(148, 102, 22)
 }
 
-local TxtSharp = Color3.fromRGB(255, 252, 254)
-local TxtRead  = Color3.fromRGB(244, 206, 228)
-local ColOk    = Color3.fromRGB(74, 222, 128)
-local ColWarn  = Color3.fromRGB(255, 78, 122)
-local ColPin   = Color3.fromRGB(255, 196, 226)
+local TxtSharp = Color3.fromRGB(255, 248, 251)
+local TxtRead  = Color3.fromRGB(245, 214, 226)
+local ColOk    = Color3.fromRGB(110, 231, 154)
+local ColWarn  = Color3.fromRGB(255, 104, 132)
+local ColPin   = Color3.fromRGB(252, 210, 226)
 
 local function Round(obj, r)
 	local c = Instance.new("UICorner")
@@ -87,7 +90,7 @@ local function Stroke(obj, col, th, tr)
 	return s
 end
 
--- Rosas V1.5 más realistas: 3 anillos de pétalos superpuestos, sombras profundas y capullo central
+-- Rosa V1.5 inspirada en la imagen: hojas verdes alrededor + espiral central + pétalos en capas
 local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans, cDeep, cPetal, cMain, cCore)
 	local rose = Instance.new("Frame")
 	rose.Size = UDim2.new(0, sizePx, 0, sizePx)
@@ -96,75 +99,89 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans, cDe
 	rose.ZIndex = zBase
 	rose.Parent = parent
 
-	local t = trans or 0.16
+	local t = trans or 0.12
 	local petals = Instance.new("Frame")
 	petals.Size = UDim2.new(1, 0, 1, 0)
 	petals.BackgroundTransparency = 1
 	petals.ZIndex = zBase + 1
 	petals.Parent = rose
 
-	-- Capa 1: pétalos externos sombreados (7 pétalos)
+	-- Hojas verdes suaves alrededor como en la foto
+	for i = 0, 4 do
+		local leaf = Instance.new("Frame")
+		leaf.Size = UDim2.new(0.46, 0, 0.22, 0)
+		leaf.Position = UDim2.new(0.5, 0, 0.5, 0)
+		leaf.AnchorPoint = Vector2.new(0.05, 0.5)
+		leaf.Rotation = i * 72 - 90
+		leaf.BackgroundColor3 = (i % 2 == 0) and PinkTheme.LeafMid or PinkTheme.LeafDeep
+		leaf.BackgroundTransparency = math.clamp(t + 0.08, 0, 0.92)
+		leaf.BorderSizePixel = 0
+		leaf.ZIndex = zBase + 1
+		leaf.Parent = petals
+		Round(leaf, sizePx * 0.14)
+	end
+
+	-- Pétalos externos
 	for i = 0, 6 do
 		local pOut = Instance.new("Frame")
-		pOut.Size = UDim2.new(0.49, 0, 0.27, 0)
+		pOut.Size = UDim2.new(0.46, 0, 0.25, 0)
 		pOut.Position = UDim2.new(0.5, 0, 0.5, 0)
 		pOut.AnchorPoint = Vector2.new(0.08, 0.5)
 		pOut.Rotation = i * (360 / 7)
-		pOut.BackgroundColor3 = (i % 2 == 0) and (cDeep or PinkTheme.RoseDeep) or PinkTheme.RoseShadow
-		pOut.BackgroundTransparency = math.clamp(t + 0.04, 0, 0.92)
+		pOut.BackgroundColor3 = (i % 2 == 0) and (cPetal or PinkTheme.RosePetal) or (cDeep or PinkTheme.RoseDeep)
+		pOut.BackgroundTransparency = t
 		pOut.BorderSizePixel = 0
-		pOut.ZIndex = zBase + 1
+		pOut.ZIndex = zBase + 2
 		pOut.Parent = petals
-		Round(pOut, sizePx * 0.18)
-		Stroke(pOut, cPetal or PinkTheme.RosePetal, 0.9, math.clamp(t + 0.1, 0, 0.85))
+		Round(pOut, sizePx * 0.16)
+		Stroke(pOut, PinkTheme.RoseShadow, 0.8, math.clamp(t + 0.15, 0, 0.85))
 	end
 
-	-- Capa 2: pétalos medios curvados (6 pétalos desplazados)
+	-- Pétalos medios
 	for i = 0, 5 do
 		local pMid = Instance.new("Frame")
-		pMid.Size = UDim2.new(0.41, 0, 0.24, 0)
+		pMid.Size = UDim2.new(0.38, 0, 0.22, 0)
 		pMid.Position = UDim2.new(0.5, 0, 0.5, 0)
 		pMid.AnchorPoint = Vector2.new(0.12, 0.5)
-		pMid.Rotation = i * 60 + 24
-		pMid.BackgroundColor3 = (i % 2 == 0) and (cPetal or PinkTheme.RosePetal) or PinkTheme.RoseMid
-		pMid.BackgroundTransparency = t
+		pMid.Rotation = i * 60 + 25
+		pMid.BackgroundColor3 = (i % 2 == 0) and (cMain or PinkTheme.RoseMid) or (cPetal or PinkTheme.RosePetal)
+		pMid.BackgroundTransparency = math.clamp(t - 0.03, 0, 0.9)
 		pMid.BorderSizePixel = 0
-		pMid.ZIndex = zBase + 2
+		pMid.ZIndex = zBase + 3
 		pMid.Parent = petals
-		Round(pMid, sizePx * 0.16)
-		Stroke(pMid, cMain or PinkTheme.Main, 0.8, math.clamp(t, 0, 0.8))
+		Round(pMid, sizePx * 0.15)
 	end
 
-	-- Capa 3: capullo interior en espiral
-	local budRing = Instance.new("Frame")
-	budRing.Size = UDim2.new(0.44, 0, 0.44, 0)
-	budRing.Position = UDim2.new(0.28, 0, 0.28, 0)
-	budRing.BackgroundColor3 = cMain or PinkTheme.Main
-	budRing.BackgroundTransparency = math.clamp(t - 0.05, 0, 0.9)
-	budRing.BorderSizePixel = 0
-	budRing.ZIndex = zBase + 3
-	budRing.Parent = rose
-	Round(budRing, sizePx * 0.25)
-	Stroke(budRing, cCore or PinkTheme.RoseSoft, 1.1, math.clamp(t, 0, 0.75))
+	-- Espiral / capullo central
+	local outerBud = Instance.new("Frame")
+	outerBud.Size = UDim2.new(0.42, 0, 0.42, 0)
+	outerBud.Position = UDim2.new(0.29, 0, 0.29, 0)
+	outerBud.BackgroundColor3 = cPetal or PinkTheme.RosePetal
+	outerBud.BackgroundTransparency = math.clamp(t - 0.04, 0, 0.9)
+	outerBud.BorderSizePixel = 0
+	outerBud.ZIndex = zBase + 4
+	outerBud.Parent = rose
+	Round(outerBud, sizePx * 0.24)
+	Stroke(outerBud, cDeep or PinkTheme.RoseDeep, 1, math.clamp(t + 0.1, 0, 0.8))
 
-	local innerFold = Instance.new("Frame")
-	innerFold.Size = UDim2.new(0.27, 0, 0.27, 0)
-	innerFold.Position = UDim2.new(0.38, 0, 0.35, 0)
-	innerFold.Rotation = 18
-	innerFold.BackgroundColor3 = cPetal or PinkTheme.RosePetal
-	innerFold.BackgroundTransparency = math.clamp(t - 0.08, 0, 0.9)
-	innerFold.BorderSizePixel = 0
-	innerFold.ZIndex = zBase + 4
-	innerFold.Parent = rose
-	Round(innerFold, sizePx * 0.16)
+	local innerSpiral = Instance.new("Frame")
+	innerSpiral.Size = UDim2.new(0.26, 0, 0.26, 0)
+	innerSpiral.Position = UDim2.new(0.37, 0, 0.37, 0)
+	innerSpiral.Rotation = 22
+	innerSpiral.BackgroundColor3 = cDeep or PinkTheme.RoseDeep
+	innerSpiral.BackgroundTransparency = math.clamp(t - 0.04, 0, 0.9)
+	innerSpiral.BorderSizePixel = 0
+	innerSpiral.ZIndex = zBase + 5
+	innerSpiral.Parent = rose
+	Round(innerSpiral, sizePx * 0.15)
 
 	local core = Instance.new("Frame")
 	core.Size = UDim2.new(0.14, 0, 0.14, 0)
 	core.Position = UDim2.new(0.43, 0, 0.43, 0)
 	core.BackgroundColor3 = cCore or PinkTheme.RoseSoft
-	core.BackgroundTransparency = math.clamp(t - 0.12, 0, 0.9)
+	core.BackgroundTransparency = math.clamp(t - 0.06, 0, 0.9)
 	core.BorderSizePixel = 0
-	core.ZIndex = zBase + 5
+	core.ZIndex = zBase + 6
 	core.Parent = rose
 	Round(core, sizePx * 0.12)
 
@@ -182,7 +199,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	local halo = Instance.new("Frame")
 	halo.Size = UDim2.new(1, 0, 1, 0)
 	halo.BackgroundColor3 = PinkTheme.RoseDeep
-	halo.BackgroundTransparency = 0.16
+	halo.BackgroundTransparency = 0.15
 	halo.BorderSizePixel = 0
 	halo.ZIndex = zBase
 	halo.Parent = holder
@@ -227,7 +244,6 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	return holder, orbit, badge, lbl
 end
 
--- Sonidos variados para acciones, transiciones y alertas
 local SfxFolder = Instance.new("Folder")
 SfxFolder.Name = SCRIPT_TAG .. "_SFX"
 SfxFolder.Parent = playerGui
@@ -258,7 +274,6 @@ local function PlaySfx(s, pitch)
 	end)
 end
 
--- Transiciones dinámicas de entrada/salida para ventanas y paneles
 local function PopOpen(frame, targetPos, duration)
 	if not frame then return end
 	frame.Position = UDim2.new(targetPos.X.Scale, targetPos.X.Offset, targetPos.Y.Scale + 0.04, targetPos.Y.Offset + 12)
@@ -397,7 +412,6 @@ FovCircle.Parent = ScreenGui
 Round(FovCircle, 999)
 local FovStroke = Stroke(FovCircle, PinkTheme.Main, 2.2, 0.08)
 
--- Notificaciones remodeladas V1.5 con animación dinámica y rosa realista
 local ToastStack = Instance.new("Frame")
 ToastStack.Size = UDim2.new(0, 348, 1, -24)
 ToastStack.Position = UDim2.new(1, -360, 0, 12)
@@ -461,8 +475,8 @@ local function Notify(title, msg, col, isErr)
 		0.5,
 		98,
 		0.05,
-		isErr and Color3.fromRGB(156, 18, 62) or PinkTheme.RoseDeep,
-		isErr and Color3.fromRGB(255, 108, 148) or PinkTheme.RosePetal,
+		isErr and Color3.fromRGB(156, 38, 72) or PinkTheme.RoseDeep,
+		isErr and Color3.fromRGB(240, 118, 152) or PinkTheme.RosePetal,
 		accent,
 		PinkTheme.RoseSoft
 	)
@@ -559,20 +573,20 @@ UpdateBanner.BackgroundTransparency = 0
 UpdateBanner.ZIndex = 135
 UpdateBanner.Parent = ScreenGui
 
-local rBan1, pBan1 = BuildRoseFlower(UpdateBanner, 120, 0.16, 0.25, 136, 0.16)
-local rBan2, pBan2 = BuildRoseFlower(UpdateBanner, 130, 0.84, 0.25, 136, 0.16)
-local rBan3, pBan3 = BuildRoseFlower(UpdateBanner, 124, 0.18, 0.78, 136, 0.16)
-local rBan4, pBan4 = BuildRoseFlower(UpdateBanner, 116, 0.82, 0.78, 136, 0.16)
+local rBan1, pBan1 = BuildRoseFlower(UpdateBanner, 124, 0.16, 0.25, 136, 0.14)
+local rBan2, pBan2 = BuildRoseFlower(UpdateBanner, 132, 0.84, 0.25, 136, 0.14)
+local rBan3, pBan3 = BuildRoseFlower(UpdateBanner, 128, 0.18, 0.78, 136, 0.14)
+local rBan4, pBan4 = BuildRoseFlower(UpdateBanner, 120, 0.82, 0.78, 136, 0.14)
 
 local UpdCard = Instance.new("Frame")
 UpdCard.Size = UDim2.new(0, 390, 0, 212)
 UpdCard.Position = UDim2.new(0.5, -195, 0.5, -106)
 UpdCard.BackgroundColor3 = PinkTheme.Panel
-UpdCard.BackgroundTransparency = 0.03
+UpdCard.BackgroundTransparency = 0.04
 UpdCard.ZIndex = 137
 UpdCard.Parent = UpdateBanner
 Round(UpdCard, 18)
-Stroke(UpdCard, PinkTheme.Main, 2.2, 0)
+Stroke(UpdCard, PinkTheme.Accent, 2.1, 0)
 
 local UpdTag = Instance.new("TextLabel")
 UpdTag.Size = UDim2.new(1, -24, 0, 18)
@@ -581,7 +595,7 @@ UpdTag.BackgroundTransparency = 1
 UpdTag.Font = Enum.Font.GothamBlack
 UpdTag.TextSize = 10
 UpdTag.TextColor3 = PinkTheme.Accent
-UpdTag.Text = "KNY_HUB • ROSAS REALISTAS + BYPASS SCRIPT"
+UpdTag.Text = "KNY_HUB • ROSADO MEDIO SUAVE + BYPASS SCRIPT"
 UpdTag.ZIndex = 138
 UpdTag.Parent = UpdCard
 
@@ -604,7 +618,7 @@ UpdSub.Font = Enum.Font.GothamBold
 UpdSub.TextSize = 10
 UpdSub.TextColor3 = TxtRead
 UpdSub.TextWrapped = true
-UpdSub.Text = "Nuevo rosa intenso, rosas de triple capa más realistas, seguridad bypass, sonidos y transiciones dinámicas."
+UpdSub.Text = "Fondo rosado medio suave, rosas con hojas y espiral, seguridad bypass, sonidos y transiciones dinámicas."
 UpdSub.ZIndex = 138
 UpdSub.Parent = UpdCard
 
@@ -635,7 +649,7 @@ UpdCount.Text = "Iniciando pantalla de carga en 5.0s..."
 UpdCount.ZIndex = 138
 UpdCount.Parent = UpdCard
 
--- Paso 2: Pantalla de carga principal remodelada
+-- Paso 2: Pantalla de carga principal
 local LoadScreen = Instance.new("Frame")
 LoadScreen.Size = UDim2.new(1, 0, 1, 0)
 LoadScreen.Position = UDim2.new(0, 0, 0, 0)
@@ -645,13 +659,13 @@ LoadScreen.Visible = false
 LoadScreen.ZIndex = 120
 LoadScreen.Parent = ScreenGui
 
-if ROSE_BG_ASSET_ID ~= "" then
+if ROSE_IMAGE_ID ~= "" then
 	local bgImg = Instance.new("ImageLabel")
 	bgImg.Size = UDim2.new(1, 0, 1, 0)
 	bgImg.BackgroundTransparency = 1
-	bgImg.Image = ROSE_BG_ASSET_ID
+	bgImg.Image = ROSE_IMAGE_ID
 	bgImg.ScaleType = Enum.ScaleType.Crop
-	bgImg.ImageTransparency = 0.28
+	bgImg.ImageTransparency = 0.22
 	bgImg.ZIndex = 121
 	bgImg.Parent = LoadScreen
 end
@@ -659,15 +673,15 @@ end
 local LoadScrim = Instance.new("Frame")
 LoadScrim.Size = UDim2.new(1, 0, 1, 0)
 LoadScrim.BackgroundColor3 = PinkTheme.Bg
-LoadScrim.BackgroundTransparency = (ROSE_BG_ASSET_ID ~= "") and 0.44 or 0.08
+LoadScrim.BackgroundTransparency = (ROSE_IMAGE_ID ~= "") and 0.42 or 0.08
 LoadScrim.BorderSizePixel = 0
 LoadScrim.ZIndex = 122
 LoadScrim.Parent = LoadScreen
 
-local rLoad1, pLoad1 = BuildRoseFlower(LoadScreen, 114, 0.14, 0.24, 123, 0.16)
-local rLoad2, pLoad2 = BuildRoseFlower(LoadScreen, 128, 0.86, 0.26, 123, 0.15)
-local rLoad3, pLoad3 = BuildRoseFlower(LoadScreen, 120, 0.18, 0.78, 123, 0.16)
-local rLoad4, pLoad4 = BuildRoseFlower(LoadScreen, 110, 0.84, 0.76, 123, 0.18)
+local rLoad1, pLoad1 = BuildRoseFlower(LoadScreen, 118, 0.14, 0.24, 123, 0.14)
+local rLoad2, pLoad2 = BuildRoseFlower(LoadScreen, 130, 0.86, 0.26, 123, 0.14)
+local rLoad3, pLoad3 = BuildRoseFlower(LoadScreen, 124, 0.18, 0.78, 123, 0.14)
+local rLoad4, pLoad4 = BuildRoseFlower(LoadScreen, 114, 0.84, 0.76, 123, 0.16)
 
 local _, LoadOrbit, _, LoadBadge = BuildKnyLogo(
 	LoadScreen,
@@ -1093,8 +1107,8 @@ ExitPrompt.Parent = ScreenGui
 Round(ExitPrompt, 18)
 Stroke(ExitPrompt, PinkTheme.Main, 2, 0)
 
-BuildRoseFlower(ExitPrompt, 86, 0.12, 0.84, 105, 0.22)
-BuildRoseFlower(ExitPrompt, 86, 0.88, 0.84, 105, 0.22)
+BuildRoseFlower(ExitPrompt, 86, 0.12, 0.84, 105, 0.20)
+BuildRoseFlower(ExitPrompt, 86, 0.88, 0.84, 105, 0.20)
 
 local ExitHeader = Instance.new("Frame")
 ExitHeader.Size = UDim2.new(1, 0, 0, 38)
@@ -1224,19 +1238,19 @@ Win.Parent = ScreenGui
 Round(Win, 16)
 Stroke(Win, PinkTheme.Main, 2.1, 0)
 
-if ROSE_BG_ASSET_ID ~= "" then
+if ROSE_IMAGE_ID ~= "" then
 	local winRose = Instance.new("ImageLabel")
 	winRose.Size = UDim2.new(1, 0, 1, 0)
 	winRose.BackgroundTransparency = 1
-	winRose.Image = ROSE_BG_ASSET_ID
+	winRose.Image = ROSE_IMAGE_ID
 	winRose.ScaleType = Enum.ScaleType.Crop
-	winRose.ImageTransparency = 0.45
+	winRose.ImageTransparency = 0.42
 	winRose.ZIndex = 20
 	winRose.Parent = Win
 end
 
-local _, wRoseL = BuildRoseFlower(Win, 134, 0.14, 0.78, 20, 0.22)
-local _, wRoseR = BuildRoseFlower(Win, 134, 0.86, 0.78, 20, 0.22)
+local _, wRoseL = BuildRoseFlower(Win, 136, 0.14, 0.78, 20, 0.20)
+local _, wRoseR = BuildRoseFlower(Win, 136, 0.86, 0.78, 20, 0.20)
 
 local WatermarkHub = Instance.new("TextLabel")
 WatermarkHub.Size = UDim2.new(1, 0, 0, 36)
@@ -1253,7 +1267,7 @@ WatermarkHub.Parent = Win
 local WinScrim = Instance.new("Frame")
 WinScrim.Size = UDim2.new(1, 0, 1, 0)
 WinScrim.BackgroundColor3 = PinkTheme.Panel
-WinScrim.BackgroundTransparency = 0.25
+WinScrim.BackgroundTransparency = 0.26
 WinScrim.BorderSizePixel = 0
 WinScrim.ZIndex = 21
 WinScrim.Parent = Win
@@ -1356,7 +1370,7 @@ local Tabs = Instance.new("Frame")
 Tabs.Size = UDim2.new(1, -16, 0, 28)
 Tabs.Position = UDim2.new(0, 8, 0, 86)
 Tabs.BackgroundColor3 = PinkTheme.Bg
-Tabs.BackgroundTransparency = 0.12
+Tabs.BackgroundTransparency = 0.14
 Tabs.ZIndex = 22
 Tabs.Parent = Win
 Round(Tabs, 9)
@@ -1439,7 +1453,6 @@ local function AddTab(idKey, langKey, ord)
 	return MakePage(idKey)
 end
 
--- Seguridad del script y sistema BYPASS (sin opciones de duelo)
 local State = {
 	BypassGuard = true,
 	SmoothMotionGuard = true,
@@ -1508,7 +1521,7 @@ local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, c
 	local box = Instance.new("Frame")
 	box.Size = UDim2.new(1, 0, 0, 68)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.06
+	box.BackgroundTransparency = 0.08
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
@@ -1621,7 +1634,7 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 	local box = Instance.new("Frame")
 	box.Size = UDim2.new(1, 0, 0, 68)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.06
+	box.BackgroundTransparency = 0.08
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
@@ -1737,7 +1750,7 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 	local box = Instance.new("Frame")
 	box.Size = UDim2.new(1, 0, 0, 64)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.06
+	box.BackgroundTransparency = 0.08
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
@@ -1798,8 +1811,8 @@ end
 local function AddGoldCreditCard(page, roleKey, subKey, isMainCreator, onTap)
 	local card = Instance.new("Frame")
 	card.Size = UDim2.new(1, 0, 0, 78)
-	card.BackgroundColor3 = Color3.fromRGB(36, 24, 6)
-	card.BackgroundTransparency = 0.03
+	card.BackgroundColor3 = Color3.fromRGB(48, 34, 12)
+	card.BackgroundTransparency = 0.04
 	card.ClipsDescendants = true
 	card.ZIndex = 23
 	card.Parent = page
@@ -1825,7 +1838,7 @@ local function AddGoldCreditCard(page, roleKey, subKey, isMainCreator, onTap)
 	local medal = Instance.new("Frame")
 	medal.Size = UDim2.new(0, 32, 0, 32)
 	medal.Position = UDim2.new(1, -42, 0.5, -16)
-	medal.BackgroundColor3 = Color3.fromRGB(54, 36, 8)
+	medal.BackgroundColor3 = Color3.fromRGB(64, 44, 14)
 	medal.ZIndex = 24
 	medal.Parent = card
 	Round(medal, 16)
@@ -2740,7 +2753,6 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
-	-- Paso 1: Pantalla ACTUALIZACION V1.5 durante 5 segundos
 	if not bannerDone and UpdateBanner and UpdateBanner.Parent then
 		bannerElapsed += dt
 		local bp = math.clamp(bannerElapsed / bannerDuration, 0, 1)
@@ -2762,7 +2774,6 @@ RunService.RenderStepped:Connect(function(dt)
 		return
 	end
 
-	-- Paso 2: Pantalla de carga principal
 	if not loadDone and LoadScreen and LoadScreen.Parent then
 		LoadOrbit.Rotation = (LoadOrbit.Rotation + dt * 210) % 360
 		local pulse = 1 + math.sin(animT * 3.5) * 0.04
@@ -2774,10 +2785,10 @@ RunService.RenderStepped:Connect(function(dt)
 		pLoad3.Rotation = (pLoad3.Rotation + dt * 26) % 360
 		pLoad4.Rotation = (pLoad4.Rotation - dt * 30) % 360
 
-		rLoad1.Position = UDim2.new(0.14, -57, 0.24 + math.sin(animT * 2.2) * 0.025, -57)
-		rLoad2.Position = UDim2.new(0.86, -64, 0.26 + math.cos(animT * 2.2) * 0.025, -64)
-		rLoad3.Position = UDim2.new(0.18, -60, 0.78 + math.cos(animT * 2.0) * 0.025, -60)
-		rLoad4.Position = UDim2.new(0.84, -55, 0.76 + math.sin(animT * 2.0) * 0.025, -55)
+		rLoad1.Position = UDim2.new(0.14, -59, 0.24 + math.sin(animT * 2.2) * 0.025, -59)
+		rLoad2.Position = UDim2.new(0.86, -65, 0.26 + math.cos(animT * 2.2) * 0.025, -65)
+		rLoad3.Position = UDim2.new(0.18, -62, 0.78 + math.cos(animT * 2.0) * 0.025, -62)
+		rLoad4.Position = UDim2.new(0.84, -57, 0.76 + math.sin(animT * 2.0) * 0.025, -57)
 
 		loadElapsed += dt
 		local p = math.clamp(loadElapsed / loadDuration, 0, 1)
@@ -2877,3 +2888,4 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 end)
+ 
