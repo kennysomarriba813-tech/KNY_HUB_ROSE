@@ -12,12 +12,11 @@ local playerGui = lp:WaitForChild("PlayerGui")
 local Camera = Workspace.CurrentCamera
 
 local SCRIPT_NAME = "KNY_HUB"
-local SCRIPT_TAG = "KNY_HUB_V15_DUSTY_ROSE"
+local SCRIPT_TAG = "KNY_HUB_V15_BYPASS_ROSE"
 local DISCORD_URL = "https://discord.gg/vPabD5fM4"
 local KEY_DURATION_SEC = 3 * 60 * 60
 local SAVE_FILE = "KNY_HUB_V15_KEY_" .. tostring(lp.UserId) .. ".json"
--- Pon aquí tu "rbxassetid://TU_ID" cuando subas la imagen de la rosa a Roblox
-local ROSE_IMAGE_ID = ""
+local ROSE_BG_ASSET_ID = ""
 
 local GuiHost = playerGui
 pcall(function()
@@ -45,34 +44,32 @@ pcall(function()
 	end
 end)
 
--- Paleta V1.5 con fondo rosado medio apagado (equilibrado, ni chillón ni oscuro apagado)
+-- Paleta rosa vibrante V1.5 mejorada para toda la interfaz
 local PinkTheme = {
-	Main = Color3.fromRGB(224, 92, 142),
-	Hot = Color3.fromRGB(235, 118, 162),
-	Accent = Color3.fromRGB(244, 174, 200),
-	LeafDeep = Color3.fromRGB(48, 92, 42),
-	LeafMid = Color3.fromRGB(74, 128, 58),
-	RoseShadow = Color3.fromRGB(132, 56, 86),
-	RoseDeep = Color3.fromRGB(178, 84, 120),
-	RosePetal = Color3.fromRGB(228, 136, 172),
-	RoseMid = Color3.fromRGB(240, 164, 194),
-	RoseSoft = Color3.fromRGB(252, 224, 235),
-	Bg = Color3.fromRGB(82, 44, 60),
-	Panel = Color3.fromRGB(102, 56, 75),
-	Card = Color3.fromRGB(122, 69, 91),
-	Card2 = Color3.fromRGB(144, 84, 109),
+	Main = Color3.fromRGB(255, 36, 138),
+	Hot = Color3.fromRGB(255, 82, 168),
+	Accent = Color3.fromRGB(255, 164, 214),
+	RoseShadow = Color3.fromRGB(98, 8, 50),
+	RoseDeep = Color3.fromRGB(168, 16, 86),
+	RosePetal = Color3.fromRGB(255, 92, 174),
+	RoseMid = Color3.fromRGB(255, 148, 206),
+	RoseSoft = Color3.fromRGB(255, 224, 242),
+	Bg = Color3.fromRGB(22, 7, 17),
+	Panel = Color3.fromRGB(36, 12, 27),
+	Card = Color3.fromRGB(52, 19, 39),
+	Card2 = Color3.fromRGB(72, 28, 55),
 	DiscordBlue = Color3.fromRGB(59, 130, 246),
 	DiscordBlue2 = Color3.fromRGB(96, 165, 250),
-	GoldMain = Color3.fromRGB(245, 198, 72),
-	GoldBright = Color3.fromRGB(255, 232, 156),
-	GoldDeep = Color3.fromRGB(148, 102, 22)
+	GoldMain = Color3.fromRGB(255, 204, 51),
+	GoldBright = Color3.fromRGB(255, 238, 153),
+	GoldDeep = Color3.fromRGB(161, 108, 13)
 }
 
-local TxtSharp = Color3.fromRGB(255, 248, 251)
-local TxtRead  = Color3.fromRGB(245, 214, 226)
-local ColOk    = Color3.fromRGB(110, 231, 154)
-local ColWarn  = Color3.fromRGB(255, 104, 132)
-local ColPin   = Color3.fromRGB(252, 210, 226)
+local TxtSharp = Color3.fromRGB(255, 252, 254)
+local TxtRead  = Color3.fromRGB(244, 206, 228)
+local ColOk    = Color3.fromRGB(74, 222, 128)
+local ColWarn  = Color3.fromRGB(255, 78, 122)
+local ColPin   = Color3.fromRGB(255, 196, 226)
 
 local function Round(obj, r)
 	local c = Instance.new("UICorner")
@@ -90,7 +87,15 @@ local function Stroke(obj, col, th, tr)
 	return s
 end
 
--- Rosa V1.5 inspirada en la imagen: hojas verdes alrededor + espiral central + pétalos en capas
+local function AddGlowGrad(obj, c0, c1, rot)
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new(c0 or PinkTheme.Main, c1 or PinkTheme.Accent)
+	g.Rotation = rot or 0
+	g.Parent = obj
+	return g
+end
+
+-- Rosas V1.5 realistas: 3 anillos de pétalos superpuestos, sombras profundas y capullo central
 local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans, cDeep, cPetal, cMain, cCore)
 	local rose = Instance.new("Frame")
 	rose.Size = UDim2.new(0, sizePx, 0, sizePx)
@@ -99,89 +104,72 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans, cDe
 	rose.ZIndex = zBase
 	rose.Parent = parent
 
-	local t = trans or 0.12
+	local t = trans or 0.16
 	local petals = Instance.new("Frame")
 	petals.Size = UDim2.new(1, 0, 1, 0)
 	petals.BackgroundTransparency = 1
 	petals.ZIndex = zBase + 1
 	petals.Parent = rose
 
-	-- Hojas verdes suaves alrededor como en la foto
-	for i = 0, 4 do
-		local leaf = Instance.new("Frame")
-		leaf.Size = UDim2.new(0.46, 0, 0.22, 0)
-		leaf.Position = UDim2.new(0.5, 0, 0.5, 0)
-		leaf.AnchorPoint = Vector2.new(0.05, 0.5)
-		leaf.Rotation = i * 72 - 90
-		leaf.BackgroundColor3 = (i % 2 == 0) and PinkTheme.LeafMid or PinkTheme.LeafDeep
-		leaf.BackgroundTransparency = math.clamp(t + 0.08, 0, 0.92)
-		leaf.BorderSizePixel = 0
-		leaf.ZIndex = zBase + 1
-		leaf.Parent = petals
-		Round(leaf, sizePx * 0.14)
-	end
-
-	-- Pétalos externos
 	for i = 0, 6 do
 		local pOut = Instance.new("Frame")
-		pOut.Size = UDim2.new(0.46, 0, 0.25, 0)
+		pOut.Size = UDim2.new(0.49, 0, 0.27, 0)
 		pOut.Position = UDim2.new(0.5, 0, 0.5, 0)
 		pOut.AnchorPoint = Vector2.new(0.08, 0.5)
 		pOut.Rotation = i * (360 / 7)
-		pOut.BackgroundColor3 = (i % 2 == 0) and (cPetal or PinkTheme.RosePetal) or (cDeep or PinkTheme.RoseDeep)
-		pOut.BackgroundTransparency = t
+		pOut.BackgroundColor3 = (i % 2 == 0) and (cDeep or PinkTheme.RoseDeep) or PinkTheme.RoseShadow
+		pOut.BackgroundTransparency = math.clamp(t + 0.04, 0, 0.92)
 		pOut.BorderSizePixel = 0
-		pOut.ZIndex = zBase + 2
+		pOut.ZIndex = zBase + 1
 		pOut.Parent = petals
-		Round(pOut, sizePx * 0.16)
-		Stroke(pOut, PinkTheme.RoseShadow, 0.8, math.clamp(t + 0.15, 0, 0.85))
+		Round(pOut, sizePx * 0.18)
+		Stroke(pOut, cPetal or PinkTheme.RosePetal, 0.9, math.clamp(t + 0.1, 0, 0.85))
 	end
 
-	-- Pétalos medios
 	for i = 0, 5 do
 		local pMid = Instance.new("Frame")
-		pMid.Size = UDim2.new(0.38, 0, 0.22, 0)
+		pMid.Size = UDim2.new(0.41, 0, 0.24, 0)
 		pMid.Position = UDim2.new(0.5, 0, 0.5, 0)
 		pMid.AnchorPoint = Vector2.new(0.12, 0.5)
-		pMid.Rotation = i * 60 + 25
-		pMid.BackgroundColor3 = (i % 2 == 0) and (cMain or PinkTheme.RoseMid) or (cPetal or PinkTheme.RosePetal)
-		pMid.BackgroundTransparency = math.clamp(t - 0.03, 0, 0.9)
+		pMid.Rotation = i * 60 + 24
+		pMid.BackgroundColor3 = (i % 2 == 0) and (cPetal or PinkTheme.RosePetal) or PinkTheme.RoseMid
+		pMid.BackgroundTransparency = t
 		pMid.BorderSizePixel = 0
-		pMid.ZIndex = zBase + 3
+		pMid.ZIndex = zBase + 2
 		pMid.Parent = petals
-		Round(pMid, sizePx * 0.15)
+		Round(pMid, sizePx * 0.16)
+		Stroke(pMid, cMain or PinkTheme.Main, 0.8, math.clamp(t, 0, 0.8))
 	end
 
-	-- Espiral / capullo central
-	local outerBud = Instance.new("Frame")
-	outerBud.Size = UDim2.new(0.42, 0, 0.42, 0)
-	outerBud.Position = UDim2.new(0.29, 0, 0.29, 0)
-	outerBud.BackgroundColor3 = cPetal or PinkTheme.RosePetal
-	outerBud.BackgroundTransparency = math.clamp(t - 0.04, 0, 0.9)
-	outerBud.BorderSizePixel = 0
-	outerBud.ZIndex = zBase + 4
-	outerBud.Parent = rose
-	Round(outerBud, sizePx * 0.24)
-	Stroke(outerBud, cDeep or PinkTheme.RoseDeep, 1, math.clamp(t + 0.1, 0, 0.8))
+	local budRing = Instance.new("Frame")
+	budRing.Size = UDim2.new(0.44, 0, 0.44, 0)
+	budRing.Position = UDim2.new(0.28, 0, 0.28, 0)
+	budRing.BackgroundColor3 = cMain or PinkTheme.Main
+	budRing.BackgroundTransparency = math.clamp(t - 0.05, 0, 0.9)
+	budRing.BorderSizePixel = 0
+	budRing.ZIndex = zBase + 3
+	budRing.Parent = rose
+	Round(budRing, sizePx * 0.25)
+	Stroke(budRing, cCore or PinkTheme.RoseSoft, 1.1, math.clamp(t, 0, 0.75))
 
-	local innerSpiral = Instance.new("Frame")
-	innerSpiral.Size = UDim2.new(0.26, 0, 0.26, 0)
-	innerSpiral.Position = UDim2.new(0.37, 0, 0.37, 0)
-	innerSpiral.Rotation = 22
-	innerSpiral.BackgroundColor3 = cDeep or PinkTheme.RoseDeep
-	innerSpiral.BackgroundTransparency = math.clamp(t - 0.04, 0, 0.9)
-	innerSpiral.BorderSizePixel = 0
-	innerSpiral.ZIndex = zBase + 5
-	innerSpiral.Parent = rose
-	Round(innerSpiral, sizePx * 0.15)
+	local innerFold = Instance.new("Frame")
+	innerFold.Size = UDim2.new(0.27, 0, 0.27, 0)
+	innerFold.Position = UDim2.new(0.38, 0, 0.35, 0)
+	innerFold.Rotation = 18
+	innerFold.BackgroundColor3 = cPetal or PinkTheme.RosePetal
+	innerFold.BackgroundTransparency = math.clamp(t - 0.08, 0, 0.9)
+	innerFold.BorderSizePixel = 0
+	innerFold.ZIndex = zBase + 4
+	innerFold.Parent = rose
+	Round(innerFold, sizePx * 0.16)
 
 	local core = Instance.new("Frame")
 	core.Size = UDim2.new(0.14, 0, 0.14, 0)
 	core.Position = UDim2.new(0.43, 0, 0.43, 0)
 	core.BackgroundColor3 = cCore or PinkTheme.RoseSoft
-	core.BackgroundTransparency = math.clamp(t - 0.06, 0, 0.9)
+	core.BackgroundTransparency = math.clamp(t - 0.12, 0, 0.9)
 	core.BorderSizePixel = 0
-	core.ZIndex = zBase + 6
+	core.ZIndex = zBase + 5
 	core.Parent = rose
 	Round(core, sizePx * 0.12)
 
@@ -199,12 +187,12 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	local halo = Instance.new("Frame")
 	halo.Size = UDim2.new(1, 0, 1, 0)
 	halo.BackgroundColor3 = PinkTheme.RoseDeep
-	halo.BackgroundTransparency = 0.15
+	halo.BackgroundTransparency = 0.14
 	halo.BorderSizePixel = 0
 	halo.ZIndex = zBase
 	halo.Parent = holder
 	Round(halo, sizePx * 0.5)
-	Stroke(halo, PinkTheme.Accent, 2, 0)
+	Stroke(halo, PinkTheme.Accent, 2.1, 0)
 
 	local orbit = Instance.new("Frame")
 	orbit.Size = UDim2.new(1, 6, 1, 6)
@@ -229,7 +217,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	badge.ZIndex = zBase + 1
 	badge.Parent = holder
 	Round(badge, sizePx * 0.4)
-	Stroke(badge, PinkTheme.Main, 1.6, 0)
+	Stroke(badge, PinkTheme.Main, 1.7, 0)
 
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.new(1, -2, 1, 0)
@@ -244,6 +232,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	return holder, orbit, badge, lbl
 end
 
+-- Sonidos variados para tocar, mantener presionado, abrir, cerrar y notificar
 local SfxFolder = Instance.new("Folder")
 SfxFolder.Name = SCRIPT_TAG .. "_SFX"
 SfxFolder.Parent = playerGui
@@ -257,13 +246,14 @@ local function MakeSfx(name, id, vol)
 	return s
 end
 
-local SndTap   = MakeSfx("Tap", "rbxassetid://6895079853", 0.32)
-local SndPing  = MakeSfx("Ping", "rbxassetid://4590657391", 0.38)
-local SndOk    = MakeSfx("Ok", "rbxassetid://6026984224", 0.44)
-local SndErr   = MakeSfx("Err", "rbxassetid://9066167010", 0.35)
-local SndOpen  = MakeSfx("Open", "rbxassetid://5148692358", 0.38)
-local SndClose = MakeSfx("Close", "rbxassetid://5148692074", 0.36)
-local SndStep  = MakeSfx("Step", "rbxassetid://6895079853", 0.24)
+local SndTap   = MakeSfx("Tap", "rbxassetid://6895079853", 0.34)
+local SndHold  = MakeSfx("Hold", "rbxassetid://6895079853", 0.22)
+local SndPing  = MakeSfx("Ping", "rbxassetid://4590657391", 0.40)
+local SndOk    = MakeSfx("Ok", "rbxassetid://6026984224", 0.46)
+local SndErr   = MakeSfx("Err", "rbxassetid://9066167010", 0.36)
+local SndOpen  = MakeSfx("Open", "rbxassetid://5148692358", 0.40)
+local SndClose = MakeSfx("Close", "rbxassetid://5148692074", 0.38)
+local SndStep  = MakeSfx("Step", "rbxassetid://6895079853", 0.26)
 
 local function PlaySfx(s, pitch)
 	if not s then return end
@@ -274,12 +264,63 @@ local function PlaySfx(s, pitch)
 	end)
 end
 
+-- Feedback al tocar y mantener presionado en botones
+local function WirePressFeedback(btn, pressCol, holdPitch)
+	if not btn or not btn:IsA("GuiButton") then return end
+	local origBg = btn.BackgroundColor3
+	local origTxt = btn.TextColor3
+	local holding = false
+	local holdLoop = nil
+
+	local function refreshOrig()
+		if not holding then
+			origBg = btn.BackgroundColor3
+			origTxt = btn.TextColor3
+		end
+	end
+
+	btn.InputBegan:Connect(function(inp)
+		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+			refreshOrig()
+			holding = true
+			PlaySfx(SndTap, holdPitch or 1.06)
+			TweenService:Create(btn, TweenInfo.new(0.09, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				BackgroundColor3 = pressCol or PinkTheme.Hot,
+				TextColor3 = TxtSharp
+			}):Play()
+
+			if holdLoop then task.cancel(holdLoop) end
+			holdLoop = task.delay(0.28, function()
+				if holding and btn and btn.Parent then
+					PlaySfx(SndHold, (holdPitch or 1.0) * 1.16)
+					TweenService:Create(btn, TweenInfo.new(0.14), {
+						BackgroundColor3 = PinkTheme.Main
+					}):Play()
+				end
+			end)
+		end
+	end)
+
+	btn.InputEnded:Connect(function(inp)
+		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+			if not holding then return end
+			holding = false
+			if holdLoop then task.cancel(holdLoop) holdLoop = nil end
+			TweenService:Create(btn, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				BackgroundColor3 = origBg,
+				TextColor3 = origTxt
+			}):Play()
+		end
+	end)
+end
+
+-- Transiciones suaves al abrir y cerrar ventanas/paneles
 local function PopOpen(frame, targetPos, duration)
 	if not frame then return end
-	frame.Position = UDim2.new(targetPos.X.Scale, targetPos.X.Offset, targetPos.Y.Scale + 0.04, targetPos.Y.Offset + 12)
+	frame.Position = UDim2.new(targetPos.X.Scale, targetPos.X.Offset, targetPos.Y.Scale + 0.045, targetPos.Y.Offset + 14)
 	frame.Visible = true
-	PlaySfx(SndOpen, 1.04)
-	TweenService:Create(frame, TweenInfo.new(duration or 0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	PlaySfx(SndOpen, 1.05)
+	TweenService:Create(frame, TweenInfo.new(duration or 0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 		Position = targetPos
 	}):Play()
 end
@@ -289,9 +330,9 @@ local function SmoothHide(frame, callback)
 		if callback then callback() end
 		return
 	end
-	PlaySfx(SndClose, 0.96)
-	local goalPos = UDim2.new(frame.Position.X.Scale, frame.Position.X.Offset, frame.Position.Y.Scale + 0.03, frame.Position.Y.Offset + 10)
-	local tw = TweenService:Create(frame, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+	PlaySfx(SndClose, 0.95)
+	local goalPos = UDim2.new(frame.Position.X.Scale, frame.Position.X.Offset, frame.Position.Y.Scale + 0.035, frame.Position.Y.Offset + 12)
+	local tw = TweenService:Create(frame, TweenInfo.new(0.19, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 		Position = goalPos
 	})
 	tw:Play()
@@ -307,7 +348,7 @@ local function PulseButton(btn, colFlash)
 	if colFlash then
 		btn.BackgroundColor3 = colFlash
 	end
-	TweenService:Create(btn, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+	TweenService:Create(btn, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 		BackgroundColor3 = orig
 	}):Play()
 end
@@ -412,9 +453,10 @@ FovCircle.Parent = ScreenGui
 Round(FovCircle, 999)
 local FovStroke = Stroke(FovCircle, PinkTheme.Main, 2.2, 0.08)
 
+-- Notificaciones remodeladas V1.5 con animación dinámica y rosa realista
 local ToastStack = Instance.new("Frame")
-ToastStack.Size = UDim2.new(0, 348, 1, -24)
-ToastStack.Position = UDim2.new(1, -360, 0, 12)
+ToastStack.Size = UDim2.new(0, 354, 1, -24)
+ToastStack.Position = UDim2.new(1, -366, 0, 12)
 ToastStack.BackgroundTransparency = 1
 ToastStack.ZIndex = 95
 ToastStack.Parent = ScreenGui
@@ -428,19 +470,19 @@ ToastLayout.Parent = ToastStack
 local ActiveRosePetals = {}
 
 local function Notify(title, msg, col, isErr)
-	PlaySfx(isErr and SndErr or SndPing, isErr and 0.95 or 1.06)
+	PlaySfx(isErr and SndErr or SndPing, isErr and 0.95 or 1.08)
 	local accent = col or PinkTheme.Accent
 
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(1, 0, 0, 88)
-	card.Position = UDim2.new(0.42, 0, 0, 0)
+	card.Size = UDim2.new(1, 0, 0, 92)
+	card.Position = UDim2.new(0.45, 0, 0, 0)
 	card.BackgroundColor3 = PinkTheme.Bg
 	card.BackgroundTransparency = 0.02
 	card.ClipsDescendants = true
 	card.ZIndex = 96
 	card.Parent = ToastStack
 	Round(card, 16)
-	Stroke(card, accent, 2.2, 0)
+	Stroke(card, accent, 2.3, 0)
 
 	local glowBar = Instance.new("Frame")
 	glowBar.Size = UDim2.new(0, 6, 1, -16)
@@ -452,55 +494,55 @@ local function Notify(title, msg, col, isErr)
 	Round(glowBar, 3)
 
 	local topRibbon = Instance.new("Frame")
-	topRibbon.Size = UDim2.new(1, 0, 0, 26)
+	topRibbon.Size = UDim2.new(1, 0, 0, 28)
 	topRibbon.BackgroundColor3 = accent
-	topRibbon.BackgroundTransparency = 0.85
+	topRibbon.BackgroundTransparency = 0.84
 	topRibbon.BorderSizePixel = 0
 	topRibbon.ZIndex = 96
 	topRibbon.Parent = card
 
 	local roseMedal = Instance.new("Frame")
-	roseMedal.Size = UDim2.new(0, 46, 0, 46)
-	roseMedal.Position = UDim2.new(0, 16, 0.5, -25)
+	roseMedal.Size = UDim2.new(0, 48, 0, 48)
+	roseMedal.Position = UDim2.new(0, 16, 0.5, -26)
 	roseMedal.BackgroundColor3 = PinkTheme.Panel
 	roseMedal.ZIndex = 97
 	roseMedal.Parent = card
-	Round(roseMedal, 23)
-	Stroke(roseMedal, accent, 1.6, 0)
+	Round(roseMedal, 24)
+	Stroke(roseMedal, accent, 1.7, 0)
 
 	local _, nPetals = BuildRoseFlower(
 		roseMedal,
-		38,
+		40,
 		0.5,
 		0.5,
 		98,
 		0.05,
-		isErr and Color3.fromRGB(156, 38, 72) or PinkTheme.RoseDeep,
-		isErr and Color3.fromRGB(240, 118, 152) or PinkTheme.RosePetal,
+		isErr and Color3.fromRGB(156, 18, 62) or PinkTheme.RoseDeep,
+		isErr and Color3.fromRGB(255, 108, 148) or PinkTheme.RosePetal,
 		accent,
 		PinkTheme.RoseSoft
 	)
 	table.insert(ActiveRosePetals, nPetals)
 
 	local badgePill = Instance.new("TextLabel")
-	badgePill.Size = UDim2.new(0, 76, 0, 17)
-	badgePill.Position = UDim2.new(1, -84, 0, 5)
+	badgePill.Size = UDim2.new(0, 80, 0, 17)
+	badgePill.Position = UDim2.new(1, -88, 0, 5)
 	badgePill.BackgroundColor3 = PinkTheme.Card
 	badgePill.Font = Enum.Font.GothamBlack
 	badgePill.TextSize = 8
 	badgePill.TextColor3 = accent
-	badgePill.Text = isErr and "BYPASS WARN" or "BYPASS V1.5"
+	badgePill.Text = isErr and "BYPASS WARN" or "KNY V1.5 ALERT"
 	badgePill.ZIndex = 98
 	badgePill.Parent = card
 	Round(badgePill, 6)
-	Stroke(badgePill, accent, 1, 0.25)
+	Stroke(badgePill, accent, 1, 0.2)
 
 	local l1 = Instance.new("TextLabel")
-	l1.Size = UDim2.new(1, -156, 0, 18)
-	l1.Position = UDim2.new(0, 68, 0, 5)
+	l1.Size = UDim2.new(1, -162, 0, 18)
+	l1.Position = UDim2.new(0, 70, 0, 5)
 	l1.BackgroundTransparency = 1
 	l1.Font = Enum.Font.GothamBlack
-	l1.TextSize = 11
+	l1.TextSize = 11.5
 	l1.TextColor3 = accent
 	l1.TextXAlignment = Enum.TextXAlignment.Left
 	l1.TextTruncate = Enum.TextTruncate.AtEnd
@@ -509,8 +551,8 @@ local function Notify(title, msg, col, isErr)
 	l1.Parent = card
 
 	local l2 = Instance.new("TextLabel")
-	l2.Size = UDim2.new(1, -78, 0, 44)
-	l2.Position = UDim2.new(0, 68, 0, 27)
+	l2.Size = UDim2.new(1, -82, 0, 46)
+	l2.Position = UDim2.new(0, 70, 0, 29)
 	l2.BackgroundTransparency = 1
 	l2.Font = Enum.Font.GothamBold
 	l2.TextSize = 10
@@ -556,7 +598,7 @@ local function Notify(title, msg, col, isErr)
 		if card and card.Parent then
 			TweenService:Create(card, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 				BackgroundTransparency = 1,
-				Position = UDim2.new(0.35, 0, 0, 0)
+				Position = UDim2.new(0.38, 0, 0, 0)
 			}):Play()
 			task.wait(0.26)
 			if card and card.Parent then card:Destroy() end
@@ -573,20 +615,21 @@ UpdateBanner.BackgroundTransparency = 0
 UpdateBanner.ZIndex = 135
 UpdateBanner.Parent = ScreenGui
 
-local rBan1, pBan1 = BuildRoseFlower(UpdateBanner, 124, 0.16, 0.25, 136, 0.14)
-local rBan2, pBan2 = BuildRoseFlower(UpdateBanner, 132, 0.84, 0.25, 136, 0.14)
-local rBan3, pBan3 = BuildRoseFlower(UpdateBanner, 128, 0.18, 0.78, 136, 0.14)
-local rBan4, pBan4 = BuildRoseFlower(UpdateBanner, 120, 0.82, 0.78, 136, 0.14)
+local _, pBan1 = BuildRoseFlower(UpdateBanner, 120, 0.16, 0.25, 136, 0.16)
+local _, pBan2 = BuildRoseFlower(UpdateBanner, 130, 0.84, 0.25, 136, 0.16)
+local _, pBan3 = BuildRoseFlower(UpdateBanner, 124, 0.18, 0.78, 136, 0.16)
+local _, pBan4 = BuildRoseFlower(UpdateBanner, 116, 0.82, 0.78, 136, 0.16)
 
 local UpdCard = Instance.new("Frame")
 UpdCard.Size = UDim2.new(0, 390, 0, 212)
 UpdCard.Position = UDim2.new(0.5, -195, 0.5, -106)
 UpdCard.BackgroundColor3 = PinkTheme.Panel
-UpdCard.BackgroundTransparency = 0.04
+UpdCard.BackgroundTransparency = 0.03
 UpdCard.ZIndex = 137
 UpdCard.Parent = UpdateBanner
 Round(UpdCard, 18)
-Stroke(UpdCard, PinkTheme.Accent, 2.1, 0)
+Stroke(UpdCard, PinkTheme.Main, 2.2, 0)
+AddGlowGrad(UpdCard, PinkTheme.Panel, PinkTheme.Card, 90)
 
 local UpdTag = Instance.new("TextLabel")
 UpdTag.Size = UDim2.new(1, -24, 0, 18)
@@ -595,7 +638,7 @@ UpdTag.BackgroundTransparency = 1
 UpdTag.Font = Enum.Font.GothamBlack
 UpdTag.TextSize = 10
 UpdTag.TextColor3 = PinkTheme.Accent
-UpdTag.Text = "KNY_HUB • ROSADO MEDIO SUAVE + BYPASS SCRIPT"
+UpdTag.Text = "KNY_HUB • ROSAS REALISTAS + BYPASS SCRIPT"
 UpdTag.ZIndex = 138
 UpdTag.Parent = UpdCard
 
@@ -618,7 +661,7 @@ UpdSub.Font = Enum.Font.GothamBold
 UpdSub.TextSize = 10
 UpdSub.TextColor3 = TxtRead
 UpdSub.TextWrapped = true
-UpdSub.Text = "Fondo rosado medio suave, rosas con hojas y espiral, seguridad bypass, sonidos y transiciones dinámicas."
+UpdSub.Text = "Nuevo rosa intenso, rosas de triple capa más realistas, seguridad bypass, sonidos y transiciones dinámicas."
 UpdSub.ZIndex = 138
 UpdSub.Parent = UpdCard
 
@@ -649,7 +692,7 @@ UpdCount.Text = "Iniciando pantalla de carga en 5.0s..."
 UpdCount.ZIndex = 138
 UpdCount.Parent = UpdCard
 
--- Paso 2: Pantalla de carga principal
+-- Paso 2: Pantalla de carga principal remodelada
 local LoadScreen = Instance.new("Frame")
 LoadScreen.Size = UDim2.new(1, 0, 1, 0)
 LoadScreen.Position = UDim2.new(0, 0, 0, 0)
@@ -659,13 +702,13 @@ LoadScreen.Visible = false
 LoadScreen.ZIndex = 120
 LoadScreen.Parent = ScreenGui
 
-if ROSE_IMAGE_ID ~= "" then
+if ROSE_BG_ASSET_ID ~= "" then
 	local bgImg = Instance.new("ImageLabel")
 	bgImg.Size = UDim2.new(1, 0, 1, 0)
 	bgImg.BackgroundTransparency = 1
-	bgImg.Image = ROSE_IMAGE_ID
+	bgImg.Image = ROSE_BG_ASSET_ID
 	bgImg.ScaleType = Enum.ScaleType.Crop
-	bgImg.ImageTransparency = 0.22
+	bgImg.ImageTransparency = 0.28
 	bgImg.ZIndex = 121
 	bgImg.Parent = LoadScreen
 end
@@ -673,15 +716,15 @@ end
 local LoadScrim = Instance.new("Frame")
 LoadScrim.Size = UDim2.new(1, 0, 1, 0)
 LoadScrim.BackgroundColor3 = PinkTheme.Bg
-LoadScrim.BackgroundTransparency = (ROSE_IMAGE_ID ~= "") and 0.42 or 0.08
+LoadScrim.BackgroundTransparency = (ROSE_BG_ASSET_ID ~= "") and 0.44 or 0.08
 LoadScrim.BorderSizePixel = 0
 LoadScrim.ZIndex = 122
 LoadScrim.Parent = LoadScreen
 
-local rLoad1, pLoad1 = BuildRoseFlower(LoadScreen, 118, 0.14, 0.24, 123, 0.14)
-local rLoad2, pLoad2 = BuildRoseFlower(LoadScreen, 130, 0.86, 0.26, 123, 0.14)
-local rLoad3, pLoad3 = BuildRoseFlower(LoadScreen, 124, 0.18, 0.78, 123, 0.14)
-local rLoad4, pLoad4 = BuildRoseFlower(LoadScreen, 114, 0.84, 0.76, 123, 0.16)
+local rLoad1, pLoad1 = BuildRoseFlower(LoadScreen, 114, 0.14, 0.24, 123, 0.16)
+local rLoad2, pLoad2 = BuildRoseFlower(LoadScreen, 128, 0.86, 0.26, 123, 0.15)
+local rLoad3, pLoad3 = BuildRoseFlower(LoadScreen, 120, 0.18, 0.78, 123, 0.16)
+local rLoad4, pLoad4 = BuildRoseFlower(LoadScreen, 110, 0.84, 0.76, 123, 0.18)
 
 local _, LoadOrbit, _, LoadBadge = BuildKnyLogo(
 	LoadScreen,
@@ -886,6 +929,7 @@ TapBtn.ZIndex = 41
 TapBtn.Parent = KeyPanel
 Round(TapBtn, 9)
 Stroke(TapBtn, PinkTheme.Main, 1.3, 0)
+WirePressFeedback(TapBtn, PinkTheme.Main, 1.08)
 
 local TapBarBg = Instance.new("Frame")
 TapBarBg.Size = UDim2.new(1, -20, 0, 8)
@@ -941,6 +985,7 @@ ValidateBtn.Text = "VALIDAR Y QUEMAR KEY (3H)"
 ValidateBtn.ZIndex = 41
 ValidateBtn.Parent = KeyPanel
 Round(ValidateBtn, 9)
+WirePressFeedback(ValidateBtn, PinkTheme.Hot, 1.1)
 
 local KFoot = Instance.new("TextLabel")
 KFoot.Size = UDim2.new(1, -20, 0, 44)
@@ -996,6 +1041,7 @@ LangClose.Text = "X"
 LangClose.ZIndex = 67
 LangClose.Parent = LangTop
 Round(LangClose, 7)
+WirePressFeedback(LangClose, ColWarn, 0.95)
 
 local LangScroll = Instance.new("ScrollingFrame")
 LangScroll.Size = UDim2.new(1, -16, 1, -52)
@@ -1057,6 +1103,7 @@ BtnYes.Text = "SÍ"
 BtnYes.ZIndex = 81
 BtnYes.Parent = ConfirmBox
 Round(BtnYes, 8)
+WirePressFeedback(BtnYes, PinkTheme.RoseSoft, 1.1)
 
 local BtnNo = Instance.new("TextButton")
 BtnNo.Size = UDim2.new(0.44, 0, 0, 34)
@@ -1069,6 +1116,7 @@ BtnNo.Text = "NO"
 BtnNo.ZIndex = 81
 BtnNo.Parent = ConfirmBox
 Round(BtnNo, 8)
+WirePressFeedback(BtnNo, PinkTheme.Accent, 0.95)
 
 local PendingLang = Languages[1]
 
@@ -1089,6 +1137,7 @@ for _, lg in ipairs(Languages) do
 	b.Parent = LangScroll
 	Round(b, 8)
 	Stroke(b, PinkTheme.Card2, 1, 0)
+	WirePressFeedback(b, PinkTheme.Main, 1.08)
 	b.MouseButton1Click:Connect(function()
 		PulseButton(b, PinkTheme.Main)
 		PlaySfx(SndTap, 1.08)
@@ -1107,8 +1156,8 @@ ExitPrompt.Parent = ScreenGui
 Round(ExitPrompt, 18)
 Stroke(ExitPrompt, PinkTheme.Main, 2, 0)
 
-BuildRoseFlower(ExitPrompt, 86, 0.12, 0.84, 105, 0.20)
-BuildRoseFlower(ExitPrompt, 86, 0.88, 0.84, 105, 0.20)
+BuildRoseFlower(ExitPrompt, 86, 0.12, 0.84, 105, 0.22)
+BuildRoseFlower(ExitPrompt, 86, 0.88, 0.84, 105, 0.22)
 
 local ExitHeader = Instance.new("Frame")
 ExitHeader.Size = UDim2.new(1, 0, 0, 38)
@@ -1153,6 +1202,7 @@ ExitYesBtn.ZIndex = 107
 ExitYesBtn.Parent = ExitPrompt
 Round(ExitYesBtn, 10)
 Stroke(ExitYesBtn, PinkTheme.Accent, 1.2, 0.2)
+WirePressFeedback(ExitYesBtn, PinkTheme.RoseSoft, 0.92)
 
 local ExitNoBtn = Instance.new("TextButton")
 ExitNoBtn.Size = UDim2.new(0.43, 0, 0, 38)
@@ -1166,6 +1216,7 @@ ExitNoBtn.ZIndex = 107
 ExitNoBtn.Parent = ExitPrompt
 Round(ExitNoBtn, 10)
 Stroke(ExitNoBtn, ColOk, 1.2, 0.2)
+WirePressFeedback(ExitNoBtn, ColOk, 1.08)
 
 OnLangChange(function(lg)
 	ExitBadge.Text = lg.exitBadge
@@ -1190,6 +1241,7 @@ FloatMain.ZIndex = 45
 FloatMain.Parent = ScreenGui
 Round(FloatMain, 14)
 local FloatStroke = Stroke(FloatMain, PinkTheme.Main, 2.2, 0)
+WirePressFeedback(FloatMain, PinkTheme.Main, 1.06)
 
 local _, fRoseLeft = BuildRoseFlower(FloatMain, 34, 0.14, 0.5, 46, 0.06)
 local _, fRoseRight = BuildRoseFlower(FloatMain, 34, 0.86, 0.5, 46, 0.06)
@@ -1224,6 +1276,7 @@ FloatAim.ZIndex = 46
 FloatAim.Parent = ScreenGui
 Round(FloatAim, 10)
 Stroke(FloatAim, PinkTheme.Accent, 1.5, 0)
+WirePressFeedback(FloatAim, PinkTheme.Main, 1.08)
 
 local Win = Instance.new("Frame")
 Win.Size = UDim2.new(0, 424, 0, 354)
@@ -1238,19 +1291,19 @@ Win.Parent = ScreenGui
 Round(Win, 16)
 Stroke(Win, PinkTheme.Main, 2.1, 0)
 
-if ROSE_IMAGE_ID ~= "" then
+if ROSE_BG_ASSET_ID ~= "" then
 	local winRose = Instance.new("ImageLabel")
 	winRose.Size = UDim2.new(1, 0, 1, 0)
 	winRose.BackgroundTransparency = 1
-	winRose.Image = ROSE_IMAGE_ID
+	winRose.Image = ROSE_BG_ASSET_ID
 	winRose.ScaleType = Enum.ScaleType.Crop
-	winRose.ImageTransparency = 0.42
+	winRose.ImageTransparency = 0.45
 	winRose.ZIndex = 20
 	winRose.Parent = Win
 end
 
-local _, wRoseL = BuildRoseFlower(Win, 136, 0.14, 0.78, 20, 0.20)
-local _, wRoseR = BuildRoseFlower(Win, 136, 0.86, 0.78, 20, 0.20)
+local _, wRoseL = BuildRoseFlower(Win, 134, 0.14, 0.78, 20, 0.22)
+local _, wRoseR = BuildRoseFlower(Win, 134, 0.86, 0.78, 20, 0.22)
 
 local WatermarkHub = Instance.new("TextLabel")
 WatermarkHub.Size = UDim2.new(1, 0, 0, 36)
@@ -1267,7 +1320,7 @@ WatermarkHub.Parent = Win
 local WinScrim = Instance.new("Frame")
 WinScrim.Size = UDim2.new(1, 0, 1, 0)
 WinScrim.BackgroundColor3 = PinkTheme.Panel
-WinScrim.BackgroundTransparency = 0.26
+WinScrim.BackgroundTransparency = 0.25
 WinScrim.BorderSizePixel = 0
 WinScrim.ZIndex = 21
 WinScrim.Parent = Win
@@ -1279,6 +1332,7 @@ Top.BackgroundTransparency = 0.05
 Top.ZIndex = 22
 Top.Parent = Win
 Round(Top, 16)
+AddGlowGrad(Top, PinkTheme.Card, PinkTheme.Card2, 0)
 
 local _, MenuOrbit = BuildKnyLogo(
 	Top,
@@ -1336,6 +1390,7 @@ MinBtn.Text = "-"
 MinBtn.ZIndex = 23
 MinBtn.Parent = Top
 Round(MinBtn, 7)
+WirePressFeedback(MinBtn, ColOk, 1.0)
 
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Size = UDim2.new(0, 28, 0, 24)
@@ -1348,6 +1403,7 @@ CloseBtn.Text = "X"
 CloseBtn.ZIndex = 23
 CloseBtn.Parent = Top
 Round(CloseBtn, 7)
+WirePressFeedback(CloseBtn, ColWarn, 0.94)
 
 local DiscordTopBtn = Instance.new("TextButton")
 DiscordTopBtn.Size = UDim2.new(1, -16, 0, 28)
@@ -1361,6 +1417,7 @@ DiscordTopBtn.ZIndex = 23
 DiscordTopBtn.Parent = Win
 Round(DiscordTopBtn, 8)
 Stroke(DiscordTopBtn, PinkTheme.DiscordBlue2, 1.3, 0)
+WirePressFeedback(DiscordTopBtn, PinkTheme.DiscordBlue2, 1.06)
 
 OnLangChange(function(lg)
 	DiscordTopBtn.Text = lg.discordBtn
@@ -1370,7 +1427,7 @@ local Tabs = Instance.new("Frame")
 Tabs.Size = UDim2.new(1, -16, 0, 28)
 Tabs.Position = UDim2.new(0, 8, 0, 86)
 Tabs.BackgroundColor3 = PinkTheme.Bg
-Tabs.BackgroundTransparency = 0.14
+Tabs.BackgroundTransparency = 0.12
 Tabs.ZIndex = 22
 Tabs.Parent = Win
 Round(Tabs, 9)
@@ -1411,7 +1468,7 @@ local function MakePage(name)
 end
 
 local function OpenTab(name)
-	PlaySfx(SndTap, 1.05)
+	PlaySfx(SndTap, 1.06)
 	for k, p in pairs(Pages) do
 		if k == name then
 			p.Position = UDim2.new(0, 8, 0, 126)
@@ -1425,7 +1482,7 @@ local function OpenTab(name)
 	end
 	for k, b in pairs(TabBtns) do
 		local act = (k == name)
-		TweenService:Create(b, TweenInfo.new(0.14), {
+		TweenService:Create(b, TweenInfo.new(0.15), {
 			BackgroundColor3 = act and PinkTheme.Main or PinkTheme.Card
 		}):Play()
 		b.TextColor3 = act and TxtSharp or TxtRead
@@ -1446,6 +1503,7 @@ local function AddTab(idKey, langKey, ord)
 	b.Parent = Tabs
 	Round(b, 6)
 	TabBtns[idKey] = b
+	WirePressFeedback(b, PinkTheme.Hot, 1.06)
 	OnLangChange(function(lg)
 		b.Text = tostring(lg[langKey] or idKey)
 	end)
@@ -1453,6 +1511,7 @@ local function AddTab(idKey, langKey, ord)
 	return MakePage(idKey)
 end
 
+-- Seguridad del script y sistema BYPASS (sin opciones de duelo ni dash)
 local State = {
 	BypassGuard = true,
 	SmoothMotionGuard = true,
@@ -1483,7 +1542,6 @@ local State = {
 	ShowFps = true,
 	AntiAfk = true,
 	SavedCF = nil,
-	LastDash = 0,
 	LastAction = 0
 }
 
@@ -1521,11 +1579,11 @@ local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, c
 	local box = Instance.new("Frame")
 	box.Size = UDim2.new(1, 0, 0, 68)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.08
+	box.BackgroundTransparency = 0.06
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
-	Stroke(box, PinkTheme.Main, 1, 0.42)
+	local boxStroke = Stroke(box, PinkTheme.Main, 1.1, 0.38)
 
 	local lPre = Instance.new("TextLabel")
 	lPre.Size = UDim2.new(1, -138, 0, 12)
@@ -1604,18 +1662,23 @@ local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, c
 	sw.ZIndex = 24
 	sw.Parent = box
 	Round(sw, 7)
+	WirePressFeedback(sw, PinkTheme.Accent, 1.12)
 
 	local function paint()
 		sw.Text = st and "ON" or "OFF"
-		TweenService:Create(sw, TweenInfo.new(0.14), {
+		TweenService:Create(sw, TweenInfo.new(0.15), {
 			BackgroundColor3 = st and ColOk or PinkTheme.Card2
+		}):Play()
+		TweenService:Create(boxStroke, TweenInfo.new(0.15), {
+			Color = st and ColOk or PinkTheme.Main,
+			Transparency = st and 0.15 or 0.38
 		}):Play()
 		sw.TextColor3 = st and PinkTheme.Bg or TxtSharp
 	end
 	paint()
 
 	sw.MouseButton1Click:Connect(function()
-		PlaySfx(SndTap, st and 0.94 or 1.12)
+		PlaySfx(SndTap, st and 0.94 or 1.14)
 		st = not st
 		paint()
 		if cb then cb(st) end
@@ -1634,11 +1697,11 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 	local box = Instance.new("Frame")
 	box.Size = UDim2.new(1, 0, 0, 68)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.08
+	box.BackgroundTransparency = 0.06
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
-	Stroke(box, PinkTheme.Main, 1, 0.42)
+	Stroke(box, PinkTheme.Main, 1.1, 0.38)
 
 	local lPre = Instance.new("TextLabel")
 	lPre.Size = UDim2.new(1, -118, 0, 12)
@@ -1700,6 +1763,7 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 	minus.ZIndex = 24
 	minus.Parent = box
 	Round(minus, 7)
+	WirePressFeedback(minus, ColWarn, 0.9)
 
 	local plus = Instance.new("TextButton")
 	plus.Size = UDim2.new(0, 26, 0, 24)
@@ -1712,6 +1776,7 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 	plus.ZIndex = 24
 	plus.Parent = box
 	Round(plus, 7)
+	WirePressFeedback(plus, ColOk, 1.15)
 
 	local function sync()
 		if bypassKind then
@@ -1750,11 +1815,11 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 	local box = Instance.new("Frame")
 	box.Size = UDim2.new(1, 0, 0, 64)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.08
+	box.BackgroundTransparency = 0.06
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
-	Stroke(box, customBg or PinkTheme.Main, customBg and 1.3 or 1, customBg and 0 or 0.42)
+	Stroke(box, customBg or PinkTheme.Main, customBg and 1.3 or 1.1, customBg and 0 or 0.38)
 
 	local lPre = Instance.new("TextLabel")
 	lPre.Size = UDim2.new(1, -20, 0, 12)
@@ -1779,6 +1844,7 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 	btn.ZIndex = 24
 	btn.Parent = box
 	Round(btn, 7)
+	WirePressFeedback(btn, PinkTheme.Hot, 1.06)
 
 	if not isFixedText then
 		OnLangChange(function(lg)
@@ -1811,8 +1877,8 @@ end
 local function AddGoldCreditCard(page, roleKey, subKey, isMainCreator, onTap)
 	local card = Instance.new("Frame")
 	card.Size = UDim2.new(1, 0, 0, 78)
-	card.BackgroundColor3 = Color3.fromRGB(48, 34, 12)
-	card.BackgroundTransparency = 0.04
+	card.BackgroundColor3 = Color3.fromRGB(36, 24, 6)
+	card.BackgroundTransparency = 0.03
 	card.ClipsDescendants = true
 	card.ZIndex = 23
 	card.Parent = page
@@ -1838,7 +1904,7 @@ local function AddGoldCreditCard(page, roleKey, subKey, isMainCreator, onTap)
 	local medal = Instance.new("Frame")
 	medal.Size = UDim2.new(0, 32, 0, 32)
 	medal.Position = UDim2.new(1, -42, 0.5, -16)
-	medal.BackgroundColor3 = Color3.fromRGB(64, 44, 14)
+	medal.BackgroundColor3 = Color3.fromRGB(54, 36, 8)
 	medal.ZIndex = 24
 	medal.Parent = card
 	Round(medal, 16)
@@ -1895,6 +1961,17 @@ local function AddGoldCreditCard(page, roleKey, subKey, isMainCreator, onTap)
 	hit.Text = ""
 	hit.ZIndex = 25
 	hit.Parent = card
+	hit.InputBegan:Connect(function(inp)
+		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+			PlaySfx(SndTap, 1.05)
+			TweenService:Create(card, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(54, 36, 10)}):Play()
+		end
+	end)
+	hit.InputEnded:Connect(function(inp)
+		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+			TweenService:Create(card, TweenInfo.new(0.16), {BackgroundColor3 = Color3.fromRGB(36, 24, 6)}):Play()
+		end
+	end)
 	hit.MouseButton1Click:Connect(function()
 		PlaySfx(SndOk, 1.05)
 		if onTap then onTap() end
@@ -2172,25 +2249,6 @@ local function GetAimTarget()
 	return best
 end
 
-local function TriggerSafeDash()
-	local now = os.clock()
-	if now - State.LastDash < 0.9 then
-		Notify("BYPASS DASH", "Esperando cooldown de 0.9s para mantener fluidez", ColPin)
-		return
-	end
-	local r = Root()
-	local h = Hum()
-	if not r or not h then return end
-	State.LastDash = now
-	local dir = h.MoveDirection.Magnitude > 0.1 and h.MoveDirection.Unit or (Camera and Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z).Unit) or r.CFrame.LookVector
-	local dist = State.BypassGuard and 12 or 20
-	local ray = Workspace:Raycast(r.Position, dir * (dist + 2))
-	local safeDist = ray and math.max(0, (ray.Position - r.Position).Magnitude - 2.5) or dist
-	r.CFrame = r.CFrame + (dir * safeDist)
-	PlaySfx(SndOk, 1.15)
-	Notify("BYPASS DASH", "Impulso limpio de " .. math.floor(safeDist) .. " studs", ColOk)
-end
-
 local pMove = AddTab("MOVER", "tabMove", 1)
 local pAim  = AddTab("MIRA", "tabAim", 2)
 local pTp   = AddTab("BYPASS", "tabTp", 3)
@@ -2220,7 +2278,6 @@ end, true, "BYPASS")
 
 AddRichStepper(pMove, "V1.5 • AGILIDAD", "speed", "Desplazamiento fluido", "aumentar velocidad con control de bypass.", State.Speed, 3, 16, 140, function(v) State.Speed = v ApplyStats() end, false, "speed")
 AddRichStepper(pMove, "V1.5 • IMPULSO", "jump", "Altura controlada", "saltar alto manteniendo estabilidad.", State.Jump, 6, 50, 240, function(v) State.Jump = v ApplyStats() end, false, "jump")
-AddRichAction(pMove, "V1.5 • MECÁNICA", "Dash Táctico Bypass", "Avance corto con raycast", "cruzar espacios rápido sin choques bruscos.", PinkTheme.Accent, TriggerSafeDash, true)
 AddRichToggle(pMove, "V1.5 • AIRE", "infJump", "Saltar sin tocar piso", "encadenar saltos en el aire.", false, function(v) State.InfJump = v Notify("SALTO INFINITO", v and "Activado" or "Desactivado", ColOk) end, false, "AIR BYPASS")
 AddRichToggle(pMove, "V1.5 • RITMO", "Bhop Auto-Salto", "Salta al avanzar", "saltar automáticamente mientras caminas.", false, function(v) State.Bhop = v Notify("BHOP", v and "Auto-salto activado" or "Auto-salto desactivado", PinkTheme.Accent) end, true, "STEP SYNC")
 AddRichToggle(pMove, "V1.5 • GRAVEDAD", "Gravedad Suave", "Flota más al saltar", "reducir la gravedad del entorno.", false, function(v) State.LowGrav = v ApplyStats() Notify("GRAVEDAD", v and "Gravedad suave ON" or "Gravedad normal", ColPin) end, true, "GRAV BYPASS")
@@ -2753,6 +2810,7 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
+	-- Paso 1: Pantalla ACTUALIZACION V1.5 durante 5 segundos
 	if not bannerDone and UpdateBanner and UpdateBanner.Parent then
 		bannerElapsed += dt
 		local bp = math.clamp(bannerElapsed / bannerDuration, 0, 1)
@@ -2774,6 +2832,7 @@ RunService.RenderStepped:Connect(function(dt)
 		return
 	end
 
+	-- Paso 2: Pantalla de carga principal
 	if not loadDone and LoadScreen and LoadScreen.Parent then
 		LoadOrbit.Rotation = (LoadOrbit.Rotation + dt * 210) % 360
 		local pulse = 1 + math.sin(animT * 3.5) * 0.04
@@ -2785,10 +2844,10 @@ RunService.RenderStepped:Connect(function(dt)
 		pLoad3.Rotation = (pLoad3.Rotation + dt * 26) % 360
 		pLoad4.Rotation = (pLoad4.Rotation - dt * 30) % 360
 
-		rLoad1.Position = UDim2.new(0.14, -59, 0.24 + math.sin(animT * 2.2) * 0.025, -59)
-		rLoad2.Position = UDim2.new(0.86, -65, 0.26 + math.cos(animT * 2.2) * 0.025, -65)
-		rLoad3.Position = UDim2.new(0.18, -62, 0.78 + math.cos(animT * 2.0) * 0.025, -62)
-		rLoad4.Position = UDim2.new(0.84, -57, 0.76 + math.sin(animT * 2.0) * 0.025, -57)
+		rLoad1.Position = UDim2.new(0.14, -57, 0.24 + math.sin(animT * 2.2) * 0.025, -57)
+		rLoad2.Position = UDim2.new(0.86, -64, 0.26 + math.cos(animT * 2.2) * 0.025, -64)
+		rLoad3.Position = UDim2.new(0.18, -60, 0.78 + math.cos(animT * 2.0) * 0.025, -60)
+		rLoad4.Position = UDim2.new(0.84, -55, 0.76 + math.sin(animT * 2.0) * 0.025, -55)
 
 		loadElapsed += dt
 		local p = math.clamp(loadElapsed / loadDuration, 0, 1)
@@ -2888,4 +2947,3 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 end)
- 
