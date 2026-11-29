@@ -12,10 +12,10 @@ local playerGui = lp:WaitForChild("PlayerGui")
 local Camera = Workspace.CurrentCamera
 
 local SCRIPT_NAME = "KNY_HUB"
-local SCRIPT_TAG = "KNY_HUB_ROSES_LANG"
+local SCRIPT_TAG = "KNY_HUB_V15_ROSE"
 local DISCORD_URL = "https://discord.gg/vPabD5fM4"
 local KEY_DURATION_SEC = 3 * 60 * 60
-local SAVE_FILE = "KNY_HUB_ROSES_KEY_" .. tostring(lp.UserId) .. ".json"
+local SAVE_FILE = "KNY_HUB_V15_KEY_" .. tostring(lp.UserId) .. ".json"
 local ROSE_BG_ASSET_ID = ""
 
 local GuiHost = playerGui
@@ -44,16 +44,18 @@ pcall(function()
 	end
 end)
 
+-- Nueva paleta rosa V1.5 en toda la interfaz
 local PinkTheme = {
-	Main = Color3.fromRGB(236, 72, 153),
-	Accent = Color3.fromRGB(251, 182, 217),
-	RoseDeep = Color3.fromRGB(190, 24, 93),
-	RosePetal = Color3.fromRGB(244, 114, 182),
-	RoseSoft = Color3.fromRGB(255, 214, 236),
-	Bg = Color3.fromRGB(22, 10, 18),
-	Panel = Color3.fromRGB(33, 15, 27),
-	Card = Color3.fromRGB(46, 22, 38),
-	Card2 = Color3.fromRGB(62, 30, 52),
+	Main = Color3.fromRGB(255, 45, 146),
+	Hot = Color3.fromRGB(255, 88, 172),
+	Accent = Color3.fromRGB(255, 168, 216),
+	RoseDeep = Color3.fromRGB(168, 16, 86),
+	RosePetal = Color3.fromRGB(255, 105, 180),
+	RoseSoft = Color3.fromRGB(255, 224, 242),
+	Bg = Color3.fromRGB(26, 9, 19),
+	Panel = Color3.fromRGB(39, 14, 29),
+	Card = Color3.fromRGB(54, 20, 40),
+	Card2 = Color3.fromRGB(72, 28, 54),
 	DiscordBlue = Color3.fromRGB(59, 130, 246),
 	DiscordBlue2 = Color3.fromRGB(96, 165, 250),
 	GoldMain = Color3.fromRGB(255, 204, 51),
@@ -62,10 +64,10 @@ local PinkTheme = {
 }
 
 local TxtSharp = Color3.fromRGB(255, 252, 254)
-local TxtRead  = Color3.fromRGB(235, 210, 226)
+local TxtRead  = Color3.fromRGB(244, 206, 228)
 local ColOk    = Color3.fromRGB(74, 222, 128)
-local ColWarn  = Color3.fromRGB(255, 92, 124)
-local ColPin   = Color3.fromRGB(255, 224, 130)
+local ColWarn  = Color3.fromRGB(255, 78, 122)
+local ColPin   = Color3.fromRGB(255, 196, 226)
 
 local function Round(obj, r)
 	local c = Instance.new("UICorner")
@@ -83,6 +85,7 @@ local function Stroke(obj, col, th, tr)
 	return s
 end
 
+-- Rosas V1.5 super mejoradas: 8 pétalos dobles, brillo central y centro perla/rosa
 local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans, cDeep, cPetal, cMain, cCore)
 	local rose = Instance.new("Frame")
 	rose.Size = UDim2.new(0, sizePx, 0, sizePx)
@@ -91,56 +94,57 @@ local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans, cDe
 	rose.ZIndex = zBase
 	rose.Parent = parent
 
-	local t = trans or 0.32
+	local t = trans or 0.24
 	local petals = Instance.new("Frame")
 	petals.Size = UDim2.new(1, 0, 1, 0)
 	petals.BackgroundTransparency = 1
 	petals.ZIndex = zBase + 1
 	petals.Parent = rose
 
-	for i = 0, 5 do
+	for i = 0, 7 do
 		local p = Instance.new("Frame")
-		p.Size = UDim2.new(0.46, 0, 0.36, 0)
+		p.Size = UDim2.new(0.45, 0, 0.28, 0)
 		p.Position = UDim2.new(0.5, 0, 0.5, 0)
-		p.AnchorPoint = Vector2.new(0.15, 0.5)
-		p.Rotation = i * 60
+		p.AnchorPoint = Vector2.new(0.12, 0.5)
+		p.Rotation = i * 45
 		p.BackgroundColor3 = (i % 2 == 0) and (cDeep or PinkTheme.RoseDeep) or (cPetal or PinkTheme.RosePetal)
 		p.BackgroundTransparency = t
 		p.BorderSizePixel = 0
 		p.ZIndex = zBase + 1
 		p.Parent = petals
-		Round(p, sizePx * 0.2)
+		Round(p, sizePx * 0.16)
 	end
 
 	local mid = Instance.new("Frame")
-	mid.Size = UDim2.new(0.56, 0, 0.56, 0)
-	mid.Position = UDim2.new(0.22, 0, 0.22, 0)
+	mid.Size = UDim2.new(0.58, 0, 0.58, 0)
+	mid.Position = UDim2.new(0.21, 0, 0.21, 0)
 	mid.BackgroundColor3 = cPetal or PinkTheme.RosePetal
 	mid.BackgroundTransparency = math.clamp(t - 0.06, 0, 0.9)
 	mid.BorderSizePixel = 0
 	mid.ZIndex = zBase + 2
 	mid.Parent = rose
 	Round(mid, sizePx * 0.3)
+	Stroke(mid, cMain or PinkTheme.Main, 1, math.clamp(t, 0, 0.8))
 
 	local inner = Instance.new("Frame")
-	inner.Size = UDim2.new(0.32, 0, 0.32, 0)
-	inner.Position = UDim2.new(0.34, 0, 0.34, 0)
+	inner.Size = UDim2.new(0.36, 0, 0.36, 0)
+	inner.Position = UDim2.new(0.32, 0, 0.32, 0)
 	inner.BackgroundColor3 = cMain or PinkTheme.Main
 	inner.BackgroundTransparency = math.clamp(t - 0.1, 0, 0.9)
 	inner.BorderSizePixel = 0
 	inner.ZIndex = zBase + 3
 	inner.Parent = rose
-	Round(inner, sizePx * 0.2)
+	Round(inner, sizePx * 0.22)
 
 	local core = Instance.new("Frame")
-	core.Size = UDim2.new(0.14, 0, 0.14, 0)
-	core.Position = UDim2.new(0.43, 0, 0.43, 0)
+	core.Size = UDim2.new(0.16, 0, 0.16, 0)
+	core.Position = UDim2.new(0.42, 0, 0.42, 0)
 	core.BackgroundColor3 = cCore or PinkTheme.RoseSoft
 	core.BackgroundTransparency = math.clamp(t - 0.14, 0, 0.9)
 	core.BorderSizePixel = 0
 	core.ZIndex = zBase + 4
 	core.Parent = rose
-	Round(core, sizePx * 0.1)
+	Round(core, sizePx * 0.12)
 
 	return rose, petals
 end
@@ -156,7 +160,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	local halo = Instance.new("Frame")
 	halo.Size = UDim2.new(1, 0, 1, 0)
 	halo.BackgroundColor3 = PinkTheme.RoseDeep
-	halo.BackgroundTransparency = 0.22
+	halo.BackgroundTransparency = 0.18
 	halo.BorderSizePixel = 0
 	halo.ZIndex = zBase
 	halo.Parent = holder
@@ -173,7 +177,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	local dot = Instance.new("Frame")
 	dot.Size = UDim2.new(0, math.clamp(sizePx * 0.13, 8, 13), 0, math.clamp(sizePx * 0.13, 8, 13))
 	dot.Position = UDim2.new(0.5, -4, 0, -2)
-	dot.BackgroundColor3 = ColPin
+	dot.BackgroundColor3 = PinkTheme.RoseSoft
 	dot.BorderSizePixel = 0
 	dot.ZIndex = zBase + 2
 	dot.Parent = orbit
@@ -186,7 +190,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	badge.ZIndex = zBase + 1
 	badge.Parent = holder
 	Round(badge, sizePx * 0.4)
-	Stroke(badge, PinkTheme.Main, 1.5, 0)
+	Stroke(badge, PinkTheme.Main, 1.6, 0)
 
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.new(1, -2, 1, 0)
@@ -194,7 +198,7 @@ local function BuildKnyLogo(parent, sizePx, xPos, yPos, zBase)
 	lbl.Font = Enum.Font.GothamBlack
 	lbl.TextSize = math.clamp(math.floor(sizePx * 0.15), 8, 12)
 	lbl.TextColor3 = TxtSharp
-	lbl.Text = "KNY\nHUB"
+	lbl.Text = "KNY\nV1.5"
 	lbl.ZIndex = zBase + 2
 	lbl.Parent = badge
 
@@ -221,12 +225,12 @@ local function ReadSavedExpiry()
 	end)
 	pcall(function()
 		local env = getgenv and getgenv() or _G
-		if env and type(env.KNY_HUB_ROSE_EXPIRY) == "number" and env.KNY_HUB_ROSE_EXPIRY > bestExp then
-			bestExp = env.KNY_HUB_ROSE_EXPIRY
+		if env and type(env.KNY_HUB_V15_EXPIRY) == "number" and env.KNY_HUB_V15_EXPIRY > bestExp then
+			bestExp = env.KNY_HUB_V15_EXPIRY
 		end
 	end)
 	pcall(function()
-		local attr = lp:GetAttribute("KNY_HUB_RoseExpiry")
+		local attr = lp:GetAttribute("KNY_HUB_V15_Expiry")
 		if type(attr) == "number" and attr > bestExp then bestExp = attr end
 	end)
 	return bestExp > now and bestExp or nil
@@ -238,10 +242,10 @@ local function SaveKeyExpiry(expiryTimestamp)
 	end)
 	pcall(function()
 		local env = getgenv and getgenv() or _G
-		if env then env.KNY_HUB_ROSE_EXPIRY = math.floor(expiryTimestamp) end
+		if env then env.KNY_HUB_V15_EXPIRY = math.floor(expiryTimestamp) end
 	end)
 	pcall(function()
-		lp:SetAttribute("KNY_HUB_RoseExpiry", math.floor(expiryTimestamp))
+		lp:SetAttribute("KNY_HUB_V15_Expiry", math.floor(expiryTimestamp))
 	end)
 end
 
@@ -251,28 +255,28 @@ local function ClearKeyExpiry()
 	end)
 	pcall(function()
 		local env = getgenv and getgenv() or _G
-		if env then env.KNY_HUB_ROSE_EXPIRY = nil end
+		if env then env.KNY_HUB_V15_EXPIRY = nil end
 	end)
 	pcall(function()
-		lp:SetAttribute("KNY_HUB_RoseExpiry", nil)
+		lp:SetAttribute("KNY_HUB_V15_Expiry", nil)
 	end)
 end
 
 local Languages = {
-	{ code = "ES", name = "Español",    tabMove = "MOVER", tabAim = "MIRA", tabTp = "TP/CLIC", tabLang = "IDIOMA", tabCrd = "CRÉDITOS", speed = "Velocidad", jump = "Salto", infJump = "Salto Infinito", noclip = "Noclip Seguro", fly = "Vuelo Libre", flySpd = "Velocidad Fly", aim = "Aim Assist", aimSm = "Suavidad Aim", aimRng = "Rango Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Guardar Posición", goPos = "Ir a Posición", tpNear = "TP Más Cercano", esp = "ESP Jugadores", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Rejoin Servidor", close = "Cerrar y Limpiar", exitBadge = "KNY_HUB  •  CONFIRMACIÓN", exitAsk = "¿Estás seguro de que quieres cerrar el script?", exitYes = "SÍ, CERRAR", exitNo = "NO, QUEDARME", discordBtn = "COPIAR LINK DE DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CREADO POR: KENNY", testersLbl = "TESTERS DEL SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Arquitectura, UI & Sistemas KNY_HUB", testersSub = "Pruebas de élite y validación en vivo" },
-	{ code = "EN", name = "English",    tabMove = "MOVE", tabAim = "AIM", tabTp = "TP/CLICK", tabLang = "LANG", tabCrd = "CREDITS", speed = "Speed", jump = "Jump", infJump = "Infinite Jump", noclip = "Safe Noclip", fly = "Free Fly", flySpd = "Fly Speed", aim = "Aim Assist", aimSm = "Aim Smooth", aimRng = "Aim Range", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Save Position", goPos = "Go to Position", tpNear = "TP Nearest Player", esp = "Player ESP", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Rejoin Server", close = "Close & Clean", exitBadge = "KNY_HUB  •  CONFIRMATION", exitAsk = "Are you sure you want to close the script?", exitYes = "YES, CLOSE", exitNo = "NO, STAY", discordBtn = "COPY DISCORD LINK  •  discord.gg/vPabD5fM4", creatorLbl = "CREATED BY: KENNY", testersLbl = "SCRIPT TESTERS: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB Architecture, UI & Systems", testersSub = "Elite live testing & quality validation" },
-	{ code = "PT", name = "Português",  tabMove = "MOVER", tabAim = "MIRA", tabTp = "TP/CLIQ", tabLang = "IDIOMA", tabCrd = "CRÉDITOS", speed = "Velocidade", jump = "Pulo", infJump = "Pulo Infinito", noclip = "Noclip Seguro", fly = "Voo Livre", flySpd = "Velocidade Fly", aim = "Aim Assist", aimSm = "Suavidade Aim", aimRng = "Alcance Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Salvar Posição", goPos = "Ir à Posição", tpNear = "TP Mais Próximo", esp = "ESP Jogadores", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Reentrar Servidor", close = "Fechar e Limpar", exitBadge = "KNY_HUB  •  CONFIRMAÇÃO", exitAsk = "Tem certeza de que deseja fechar o script?", exitYes = "SIM, FECHAR", exitNo = "NÃO, FICAR", discordBtn = "COPIAR LINK DO DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CRIADO POR: KENNY", testersLbl = "TESTERS DO SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Arquitetura, UI e Sistemas KNY_HUB", testersSub = "Testes de elite e validação ao vivo" },
-	{ code = "JA", name = "日本語",     tabMove = "移動", tabAim = "エイム", tabTp = "TP/クリック", tabLang = "言語", tabCrd = "クレジット", speed = "速度", jump = "ジャンプ", infJump = "無限ジャンプ", noclip = "すり抜け", fly = "飛行", flySpd = "飛行速度", aim = "エイムアシスト", aimSm = "エイム滑らかさ", aimRng = "エイム範囲", clickTp = "クリックTP", autoClick = "オートクリック", savePos = "位置を保存", goPos = "保存位置へ移動", tpNear = "最寄プレイヤーTP", esp = "プレイヤーESP", bright = "フルブライト", antiAfk = "放置防止", rejoin = "再参加", close = "閉じて削除", exitBadge = "KNY_HUB  •  確認", exitAsk = "スクリプトを終了しますか？", exitYes = "はい、閉じる", exitNo = "いいえ、残る", discordBtn = "DISCORDリンクをコピー  •  discord.gg/vPabD5fM4", creatorLbl = "作成者: KENNY", testersLbl = "スクリプトテスター: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB UI・システム設計", testersSub = "精鋭テスターによる実戦検証" },
-	{ code = "KO", name = "한국어",     tabMove = "이동", tabAim = "에임", tabTp = "TP/클릭", tabLang = "언어", tabCrd = "크레딧", speed = "속도", jump = "점프", infJump = "무한 점프", noclip = "벽 통과", fly = "비행", flySpd = "비행 속도", aim = "에임 어시스트", aimSm = "에임 부드러움", aimRng = "에임 범위", clickTp = "클릭 TP", autoClick = "오토 클릭", savePos = "위치 저장", goPos = "저장 위치 이동", tpNear = "가장 가까운 TP", esp = "플레이어 ESP", bright = "밝기 최대", antiAfk = "잠수 방지", rejoin = "서버 재접속", close = "닫기 및 정리", exitBadge = "KNY_HUB  •  확인", exitAsk = "스크립트를 정말 닫으시겠습니까?", exitYes = "예, 닫기", exitNo = "아니요, 유지", discordBtn = "DISCORD 링크 복사  •  discord.gg/vPabD5fM4", creatorLbl = "제작자: KENNY", testersLbl = "스크립트 테스터: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB UI 및 시스템 제작", testersSub = "최고의 실시간 테스트 검증" },
-	{ code = "FR", name = "Français",   tabMove = "MOUV", tabAim = "VISÉE", tabTp = "TP/CLIC", tabLang = "LANGUE", tabCrd = "CRÉDITS", speed = "Vitesse", jump = "Saut", infJump = "Saut Infini", noclip = "Noclip Sûr", fly = "Vol Libre", flySpd = "Vitesse Vol", aim = "Aim Assist", aimSm = "Fluidité Aim", aimRng = "Portée Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Sauver Position", goPos = "Aller Position", tpNear = "TP Plus Proche", esp = "ESP Joueurs", bright = "Pleine Lumière", antiAfk = "Anti-AFK", rejoin = "Rejoindre Serveur", close = "Fermer & Nettoyer", exitBadge = "KNY_HUB  •  CONFIRMATION", exitAsk = "Voulez-vous vraiment fermer le script ?", exitYes = "OUI, FERMER", exitNo = "NON, RESTER", discordBtn = "COPIER LIEN DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CRÉÉ PAR : KENNY", testersLbl = "TESTEURS DU SCRIPT : EL MEAN LOXO, ANGEL", creatorSub = "Architecture, UI et Systèmes KNY_HUB", testersSub = "Tests d'élite et validation en direct" },
-	{ code = "DE", name = "Deutsch",    tabMove = "BEWEG", tabAim = "ZIELEN", tabTp = "TP/KLICK", tabLang = "SPRACHE", tabCrd = "CREDITS", speed = "Tempo", jump = "Sprung", infJump = "Unendlich Sprung", noclip = "Sicherer Noclip", fly = "Freier Flug", flySpd = "Flugtempo", aim = "Aim Assist", aimSm = "Aim Glätte", aimRng = "Aim Reichweite", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Pos Speichern", goPos = "Zur Pos Gehen", tpNear = "TP Nächster", esp = "Spieler ESP", bright = "Volles Licht", antiAfk = "Anti-AFK", rejoin = "Neu Verbinden", close = "Schließen & Löschen", exitBadge = "KNY_HUB  •  BESTÄTIGUNG", exitAsk = "Möchtest du das Skript wirklich schließen?", exitYes = "JA, SCHLIESSEN", exitNo = "NEIN, BLEIBEN", discordBtn = "DISCORD-LINK KOPIEREN  •  discord.gg/vPabD5fM4", creatorLbl = "ERSTELLT VON: KENNY", testersLbl = "SKRIPT-TESTER: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB Architektur, UI & Systeme", testersSub = "Live-Tests und Validierung" },
-	{ code = "IT", name = "Italiano",   tabMove = "MUOVI", tabAim = "MIRA", tabTp = "TP/CLIC", tabLang = "LINGUA", tabCrd = "CREDITI", speed = "Velocità", jump = "Salto", infJump = "Salto Infinito", noclip = "Noclip Sicuro", fly = "Volo Libero", flySpd = "Velocità Volo", aim = "Aim Assist", aimSm = "Fluidità Aim", aimRng = "Raggio Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Salva Posizione", goPos = "Vai Posizione", tpNear = "TP Più Vicino", esp = "ESP Giocatori", bright = "Luminosità Max", antiAfk = "Anti-AFK", rejoin = "Rientra Server", close = "Chiudi e Pulisci", exitBadge = "KNY_HUB  •  CONFERMA", exitAsk = "Vuoi davvero chiudere lo script?", exitYes = "SÌ, CHIUDI", exitNo = "NO, RESTA", discordBtn = "COPIA LINK DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CREATO DA: KENNY", testersLbl = "TESTER DELLO SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Architettura, UI e Sistemi KNY_HUB", testersSub = "Test dal vivo e validazione" },
-	{ code = "RU", name = "Русский",    tabMove = "ДВИЖ", tabAim = "АИМ", tabTp = "ТП/КЛИК", tabLang = "ЯЗЫК", tabCrd = "АВТОРЫ", speed = "Скорость", jump = "Прыжок", infJump = "Беск. прыжок", noclip = "Сквозь стены", fly = "Полёт", flySpd = "Скорость полёта", aim = "Аим ассист", aimSm = "Плавность аима", aimRng = "Дальность аима", clickTp = "Клик ТП", autoClick = "Автоклик", savePos = "Сохранить точку", goPos = "К точке", tpNear = "ТП к ближайшему", esp = "ЕСП игроков", bright = "Яркость", antiAfk = "Анти-АФК", rejoin = "Перезайти", close = "Закрыть", exitBadge = "KNY_HUB  •  ПОДТВЕРЖДЕНИЕ", exitAsk = "Вы уверены, что хотите закрыть скрипт?", exitYes = "ДА, ЗАКРЫТЬ", exitNo = "НЕТ, ОСТАТЬСЯ", discordBtn = "КОПИРОВАТЬ DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "СОЗДАТЕЛЬ: KENNY", testersLbl = "ТЕСТЕРЫ СКРИПТА: EL MEAN LOXO, ANGEL", creatorSub = "Архитектура и UI KNY_HUB", testersSub = "Тестирование и проверка" },
-	{ code = "AR", name = "العربية",    tabMove = "حركة", tabAim = "تصويب", tabTp = "انتقال", tabLang = "لغة", tabCrd = "الحقوق", speed = "السرعة", jump = "القفز", infJump = "قفز لانهائي", noclip = "اختراق آمن", fly = "طيران حر", flySpd = "سرعة الطيران", aim = "مساعدة التصويب", aimSm = "نعومة التصويب", aimRng = "مدى التصويب", clickTp = "انتقال بالنقر", autoClick = "نقر تلقائي", savePos = "حفظ الموقع", goPos = "إلى الموقع", tpNear = "انتقال للأقرب", esp = "كشف اللاعبين", bright = "إضاءة كاملة", antiAfk = "منع الخمول", rejoin = "إعادة دخول", close = "إغلاق وتنظيف", exitBadge = "KNY_HUB  •  تأكيد", exitAsk = "هل أنت متأكد أنك تريد إغلاق السكربت؟", exitYes = "نعم، إغلاق", exitNo = "لا، البقاء", discordBtn = "نسخ رابط ديسكورد  •  discord.gg/vPabD5fM4", creatorLbl = "تم الإنشاء بواسطة: KENNY", testersLbl = "مختبرو السكربت: EL MEAN LOXO, ANGEL", creatorSub = "تصميم وأنظمة KNY_HUB", testersSub = "اختبار مباشر وتحقق عالي" },
-	{ code = "HI", name = "हिन्दी",     tabMove = "चाल", tabAim = "एम", tabTp = "टीपी/क्लिक", tabLang = "भाषा", tabCrd = "क्रेडिट", speed = "गति", jump = "कूद", infJump = "अनंत कूद", noclip = "सेफ नोकलिप", fly = "उड़ान", flySpd = "उड़ान गति", aim = "एम असिस्ट", aimSm = "एम स्मूथनेस", aimRng = "एम रेंज", clickTp = "क्लिक टीपी", autoClick = "ऑटो क्लिक", savePos = "स्थान सहेजें", goPos = "स्थान पर जाएं", tpNear = "निकटतम टीपी", esp = "प्लेयर ईएसपी", bright = "फुल ब्राइट", antiAfk = "एंटी एएफके", rejoin = "सर्वर पुनः जुड़ें", close = "बंद करें", exitBadge = "KNY_HUB  •  पुष्टि", exitAsk = "क्या आप वाकई स्क्रिप्ट बंद करना चाहते हैं?", exitYes = "हाँ, बंद करें", exitNo = "नहीं, रहें", discordBtn = "डिस्कॉर्ड लिंक कॉपी करें  •  discord.gg/vPabD5fM4", creatorLbl = "निर्माता: KENNY", testersLbl = "स्क्रिप्ट टेस्टर्स: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB UI और सिस्टम", testersSub = "लाइव टेस्टिंग और जांच" },
-	{ code = "ZH", name = "中文",       tabMove = "移动", tabAim = "瞄准", tabTp = "传送/点击", tabLang = "语言", tabCrd = "致谢", speed = "速度", jump = "跳跃", infJump = "无限跳跃", noclip = "穿墙模式", fly = "自由飞行", flySpd = "飞行速度", aim = "辅助瞄准", aimSm = "瞄准平滑", aimRng = "瞄准范围", clickTp = "点击传送", autoClick = "自动点击", savePos = "保存位置", goPos = "前往位置", tpNear = "传送最近玩家", esp = "玩家透视", bright = "高亮视野", antiAfk = "防挂机", rejoin = "重新进服", close = "关闭并清理", exitBadge = "KNY_HUB  •  确认", exitAsk = "确定要关闭脚本吗？", exitYes = "是的，关闭", exitNo = "不，保留", discordBtn = "复制 DISCORD 链接  •  discord.gg/vPabD5fM4", creatorLbl = "创作者: KENNY", testersLbl = "脚本测试员: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB 界面与系统", testersSub = "实时测试与验证" },
-	{ code = "TR", name = "Türkçe",     tabMove = "HAREKET", tabAim = "NİŞAN", tabTp = "TP/TIK", tabLang = "DİL", tabCrd = "KREDİ", speed = "Hız", jump = "Zıplama", infJump = "Sonsuz Zıplama", noclip = "Güvenli Noclip", fly = "Serbest Uçuş", flySpd = "Uçuş Hızı", aim = "Aim Assist", aimSm = "Aim Yumuşaklık", aimRng = "Aim Menzili", clickTp = "Tıkla TP", autoClick = "Oto Tık", savePos = "Konum Kaydet", goPos = "Konuma Git", tpNear = "En Yakın TP", esp = "Oyuncu ESP", bright = "Tam Parlaklık", antiAfk = "Anti-AFK", rejoin = "Sunucuya Dön", close = "Kapat ve Temizle", exitBadge = "KNY_HUB  •  ONAY", exitAsk = "Scripti kapatmak istediğine emin misin?", exitYes = "EVET, KAPAT", exitNo = "HAYIR, KAL", discordBtn = "DISCORD LİNKİNİ KOPYALA  •  discord.gg/vPabD5fM4", creatorLbl = "YAPAN: KENNY", testersLbl = "SCRIPT TESTERLARI: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB Mimari ve Arayüz", testersSub = "Canlı test ve doğrulama" },
-	{ code = "TL", name = "Tagalog",    tabMove = "GALAW", tabAim = "TUTOK", tabTp = "TP/PINDOT", tabLang = "WIKA", tabCrd = "KREDITO", speed = "Bilis", jump = "Talon", infJump = "Walang Hanggang Talon", noclip = "Safe Noclip", fly = "Malayang Lipad", flySpd = "Bilis ng Lipad", aim = "Aim Assist", aimSm = "Kinis ng Aim", aimRng = "Layong Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "I-save Pwesto", goPos = "Punta sa Pwesto", tpNear = "TP Pinakamalapit", esp = "Player ESP", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Muling Pumasok", close = "Isara at Linisin", exitBadge = "KNY_HUB  •  KUMPIRMA", exitAsk = "Sigurado ka bang gusto mong isara ang script?", exitYes = "OO, ISARA", exitNo = "HINDI, MANATILI", discordBtn = "KOPYAHIN ANG DISCORD LINK  •  discord.gg/vPabD5fM4", creatorLbl = "GINAWA NI: KENNY", testersLbl = "MGA TESTER NG SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB Disenyo at Sistema", testersSub = "Live testing at beripikasyon" }
+	{ code = "ES", name = "Español",    tabMove = "MOVER", tabAim = "MIRA", tabTp = "DUELOS", tabLang = "IDIOMA", tabCrd = "CRÉDITOS", speed = "Velocidad", jump = "Salto", infJump = "Salto Infinito", noclip = "Noclip Seguro", fly = "Vuelo Libre", flySpd = "Velocidad Fly", aim = "Aim Assist", aimSm = "Suavidad Aim", aimRng = "Rango Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Guardar Posición", goPos = "Ir a Posición", tpNear = "TP Más Cercano", esp = "ESP Jugadores", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Rejoin Servidor", close = "Cerrar y Limpiar", exitBadge = "KNY_HUB V1.5  •  CONFIRMACIÓN", exitAsk = "¿Estás seguro de que quieres cerrar el script?", exitYes = "SÍ, CERRAR", exitNo = "NO, QUEDARME", discordBtn = "COPIAR LINK DE DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CREADO POR: KENNY", testersLbl = "TESTERS DEL SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Arquitectura, UI & Sistemas KNY_HUB V1.5", testersSub = "Pruebas en duelos y validación anti-ban" },
+	{ code = "EN", name = "English",    tabMove = "MOVE", tabAim = "AIM", tabTp = "DUELS", tabLang = "LANG", tabCrd = "CREDITS", speed = "Speed", jump = "Jump", infJump = "Infinite Jump", noclip = "Safe Noclip", fly = "Free Fly", flySpd = "Fly Speed", aim = "Aim Assist", aimSm = "Aim Smooth", aimRng = "Aim Range", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Save Position", goPos = "Go to Position", tpNear = "TP Nearest Player", esp = "Player ESP", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Rejoin Server", close = "Close & Clean", exitBadge = "KNY_HUB V1.5  •  CONFIRMATION", exitAsk = "Are you sure you want to close the script?", exitYes = "YES, CLOSE", exitNo = "NO, STAY", discordBtn = "COPY DISCORD LINK  •  discord.gg/vPabD5fM4", creatorLbl = "CREATED BY: KENNY", testersLbl = "SCRIPT TESTERS: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB V1.5 Architecture, UI & Systems", testersSub = "Duel testing & anti-ban validation" },
+	{ code = "PT", name = "Português",  tabMove = "MOVER", tabAim = "MIRA", tabTp = "DUELOS", tabLang = "IDIOMA", tabCrd = "CRÉDITOS", speed = "Velocidade", jump = "Pulo", infJump = "Pulo Infinito", noclip = "Noclip Seguro", fly = "Voo Livre", flySpd = "Velocidade Fly", aim = "Aim Assist", aimSm = "Suavidade Aim", aimRng = "Alcance Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Salvar Posição", goPos = "Ir à Posição", tpNear = "TP Mais Próximo", esp = "ESP Jogadores", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Reentrar Servidor", close = "Fechar e Limpar", exitBadge = "KNY_HUB V1.5  •  CONFIRMAÇÃO", exitAsk = "Tem certeza de que deseja fechar o script?", exitYes = "SIM, FECHAR", exitNo = "NÃO, FICAR", discordBtn = "COPIAR LINK DO DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CRIADO POR: KENNY", testersLbl = "TESTERS DO SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Arquitetura, UI e Sistemas KNY_HUB V1.5", testersSub = "Testes em duelos e validação anti-ban" },
+	{ code = "JA", name = "日本語",     tabMove = "移動", tabAim = "エイム", tabTp = "デュエル", tabLang = "言語", tabCrd = "クレジット", speed = "速度", jump = "ジャンプ", infJump = "無限ジャンプ", noclip = "すり抜け", fly = "飛行", flySpd = "飛行速度", aim = "エイムアシスト", aimSm = "エイム滑らかさ", aimRng = "エイム範囲", clickTp = "クリックTP", autoClick = "オートクリック", savePos = "位置を保存", goPos = "保存位置へ移動", tpNear = "最寄プレイヤーTP", esp = "プレイヤーESP", bright = "フルブライト", antiAfk = "放置防止", rejoin = "再参加", close = "閉じて削除", exitBadge = "KNY_HUB V1.5  •  確認", exitAsk = "スクリプトを終了しますか？", exitYes = "はい、閉じる", exitNo = "いいえ、残る", discordBtn = "DISCORDリンクをコピー  •  discord.gg/vPabD5fM4", creatorLbl = "作成者: KENNY", testersLbl = "スクリプトテスター: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB V1.5 UI・システム設計", testersSub = "デュエル検証と安全チェック" },
+	{ code = "KO", name = "한국어",     tabMove = "이동", tabAim = "에임", tabTp = "듀얼", tabLang = "언어", tabCrd = "크레딧", speed = "속도", jump = "점프", infJump = "무한 점프", noclip = "벽 통과", fly = "비행", flySpd = "비행 속도", aim = "에임 어시스트", aimSm = "에임 부드러움", aimRng = "에임 범위", clickTp = "클릭 TP", autoClick = "오토 클릭", savePos = "위치 저장", goPos = "저장 위치 이동", tpNear = "가장 가까운 TP", esp = "플레이어 ESP", bright = "밝기 최대", antiAfk = "잠수 방지", rejoin = "서버 재접속", close = "닫기 및 정리", exitBadge = "KNY_HUB V1.5  •  확인", exitAsk = "스크립트를 정말 닫으시겠습니까?", exitYes = "예, 닫기", exitNo = "아니요, 유지", discordBtn = "DISCORD 링크 복사  •  discord.gg/vPabD5fM4", creatorLbl = "제작자: KENNY", testersLbl = "스크립트 테스터: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB V1.5 UI 및 시스템 제작", testersSub = "듀얼 테스트 및 안전 검증" },
+	{ code = "FR", name = "Français",   tabMove = "MOUV", tabAim = "VISÉE", tabTp = "DUELS", tabLang = "LANGUE", tabCrd = "CRÉDITS", speed = "Vitesse", jump = "Saut", infJump = "Saut Infini", noclip = "Noclip Sûr", fly = "Vol Libre", flySpd = "Vitesse Vol", aim = "Aim Assist", aimSm = "Fluidité Aim", aimRng = "Portée Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Sauver Position", goPos = "Aller Position", tpNear = "TP Plus Proche", esp = "ESP Joueurs", bright = "Pleine Lumière", antiAfk = "Anti-AFK", rejoin = "Rejoindre Serveur", close = "Fermer & Nettoyer", exitBadge = "KNY_HUB V1.5  •  CONFIRMATION", exitAsk = "Voulez-vous vraiment fermer le script ?", exitYes = "OUI, FERMER", exitNo = "NON, RESTER", discordBtn = "COPIER LIEN DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CRÉÉ PAR : KENNY", testersLbl = "TESTEURS DU SCRIPT : EL MEAN LOXO, ANGEL", creatorSub = "Architecture, UI et Systèmes KNY_HUB V1.5", testersSub = "Tests en duels et validation sûre" },
+	{ code = "DE", name = "Deutsch",    tabMove = "BEWEG", tabAim = "ZIELEN", tabTp = "DUELLE", tabLang = "SPRACHE", tabCrd = "CREDITS", speed = "Tempo", jump = "Sprung", infJump = "Unendlich Sprung", noclip = "Sicherer Noclip", fly = "Freier Flug", flySpd = "Flugtempo", aim = "Aim Assist", aimSm = "Aim Glätte", aimRng = "Aim Reichweite", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Pos Speichern", goPos = "Zur Pos Gehen", tpNear = "TP Nächster", esp = "Spieler ESP", bright = "Volles Licht", antiAfk = "Anti-AFK", rejoin = "Neu Verbinden", close = "Schließen & Löschen", exitBadge = "KNY_HUB V1.5  •  BESTÄTIGUNG", exitAsk = "Möchtest du das Skript wirklich schließen?", exitYes = "JA, SCHLIESSEN", exitNo = "NEIN, BLEIBEN", discordBtn = "DISCORD-LINK KOPIEREN  •  discord.gg/vPabD5fM4", creatorLbl = "ERSTELLT VON: KENNY", testersLbl = "SKRIPT-TESTER: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB V1.5 Architektur, UI & Systeme", testersSub = "Duell-Tests und Sicherheitsprüfung" },
+	{ code = "IT", name = "Italiano",   tabMove = "MUOVI", tabAim = "MIRA", tabTp = "DUELLI", tabLang = "LINGUA", tabCrd = "CREDITI", speed = "Velocità", jump = "Salto", infJump = "Salto Infinito", noclip = "Noclip Sicuro", fly = "Volo Libero", flySpd = "Velocità Volo", aim = "Aim Assist", aimSm = "Fluidità Aim", aimRng = "Raggio Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "Salva Posizione", goPos = "Vai Posizione", tpNear = "TP Più Vicino", esp = "ESP Giocatori", bright = "Luminosità Max", antiAfk = "Anti-AFK", rejoin = "Rientra Server", close = "Chiudi e Pulisci", exitBadge = "KNY_HUB V1.5  •  CONFERMA", exitAsk = "Vuoi davvero chiudere lo script?", exitYes = "SÌ, CHIUDI", exitNo = "NO, RESTA", discordBtn = "COPIA LINK DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "CREATO DA: KENNY", testersLbl = "TESTER DELLO SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "Architettura, UI e Sistemi KNY_HUB V1.5", testersSub = "Test nei duelli e validazione" },
+	{ code = "RU", name = "Русский",    tabMove = "ДВИЖ", tabAim = "АИМ", tabTp = "ДУЭЛИ", tabLang = "ЯЗЫК", tabCrd = "АВТОРЫ", speed = "Скорость", jump = "Прыжок", infJump = "Беск. прыжок", noclip = "Сквозь стены", fly = "Полёт", flySpd = "Скорость полёта", aim = "Аим ассист", aimSm = "Плавность аима", aimRng = "Дальность аима", clickTp = "Клик ТП", autoClick = "Автоклик", savePos = "Сохранить точку", goPos = "К точке", tpNear = "ТП к ближайшему", esp = "ЕСП игроков", bright = "Яркость", antiAfk = "Анти-АФК", rejoin = "Перезайти", close = "Закрыть", exitBadge = "KNY_HUB V1.5  •  ПОДТВЕРЖДЕНИЕ", exitAsk = "Вы уверены, что хотите закрыть скрипт?", exitYes = "ДА, ЗАКРЫТЬ", exitNo = "НЕТ, ОСТАТЬСЯ", discordBtn = "КОПИРОВАТЬ DISCORD  •  discord.gg/vPabD5fM4", creatorLbl = "СОЗДАТЕЛЬ: KENNY", testersLbl = "ТЕСТЕРЫ СКРИПТА: EL MEAN LOXO, ANGEL", creatorSub = "Архитектура и UI KNY_HUB V1.5", testersSub = "Тесты в дуэлях и проверка" },
+	{ code = "AR", name = "العربية",    tabMove = "حركة", tabAim = "تصويب", tabTp = "مبارزات", tabLang = "لغة", tabCrd = "الحقوق", speed = "السرعة", jump = "القفز", infJump = "قفز لانهائي", noclip = "اختراق آمن", fly = "طيران حر", flySpd = "سرعة الطيران", aim = "مساعدة التصويب", aimSm = "نعومة التصويب", aimRng = "مدى التصويب", clickTp = "انتقال بالنقر", autoClick = "نقر تلقائي", savePos = "حفظ الموقع", goPos = "إلى الموقع", tpNear = "انتقال للأقرب", esp = "كشف اللاعبين", bright = "إضاءة كاملة", antiAfk = "منع الخمول", rejoin = "إعادة دخول", close = "إغلاق وتنظيف", exitBadge = "KNY_HUB V1.5  •  تأكيد", exitAsk = "هل أنت متأكد أنك تريد إغلاق السكربت؟", exitYes = "نعم، إغلاق", exitNo = "لا، البقاء", discordBtn = "نسخ رابط ديسكورد  •  discord.gg/vPabD5fM4", creatorLbl = "تم الإنشاء بواسطة: KENNY", testersLbl = "مختبرو السكربت: EL MEAN LOXO, ANGEL", creatorSub = "تصميم وأنظمة KNY_HUB V1.5", testersSub = "اختبار المبارزات والحماية" },
+	{ code = "HI", name = "हिन्दी",     tabMove = "चाल", tabAim = "एम", tabTp = "ड्यूल्स", tabLang = "भाषा", tabCrd = "क्रेडिट", speed = "गति", jump = "कूद", infJump = "अनंत कूद", noclip = "सेफ नोकलिप", fly = "उड़ान", flySpd = "उड़ान गति", aim = "एम असिस्ट", aimSm = "एम स्मूथनेस", aimRng = "एम रेंज", clickTp = "क्लिक टीपी", autoClick = "ऑटो क्लिक", savePos = "स्थान सहेजें", goPos = "स्थान पर जाएं", tpNear = "निकटतम टीपी", esp = "प्लेयर ईएसपी", bright = "फुल ब्राइट", antiAfk = "एंटी एएफके", rejoin = "सर्वर पुनः जुड़ें", close = "बंद करें", exitBadge = "KNY_HUB V1.5  •  पुष्टि", exitAsk = "क्या आप वाकई स्क्रिप्ट बंद करना चाहते हैं?", exitYes = "हाँ, बंद करें", exitNo = "नहीं, रहें", discordBtn = "डिस्कॉर्ड लिंक कॉपी करें  •  discord.gg/vPabD5fM4", creatorLbl = "निर्माता: KENNY", testersLbl = "स्क्रिप्ट टेस्टर्स: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB V1.5 UI और सिस्टम", testersSub = "ड्यूल टेस्टिंग और सुरक्षा" },
+	{ code = "ZH", name = "中文",       tabMove = "移动", tabAim = "瞄准", tabTp = "对决", tabLang = "语言", tabCrd = "致谢", speed = "速度", jump = "跳跃", infJump = "无限跳跃", noclip = "穿墙模式", fly = "自由飞行", flySpd = "飞行速度", aim = "辅助瞄准", aimSm = "瞄准平滑", aimRng = "瞄准范围", clickTp = "点击传送", autoClick = "自动点击", savePos = "保存位置", goPos = "前往位置", tpNear = "传送最近玩家", esp = "玩家透视", bright = "高亮视野", antiAfk = "防挂机", rejoin = "重新进服", close = "关闭并清理", exitBadge = "KNY_HUB V1.5  •  确认", exitAsk = "确定要关闭脚本吗？", exitYes = "是的，关闭", exitNo = "不，保留", discordBtn = "复制 DISCORD 链接  •  discord.gg/vPabD5fM4", creatorLbl = "创作者: KENNY", testersLbl = "脚本测试员: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB V1.5 界面与系统", testersSub = "对决测试与防封验证" },
+	{ code = "TR", name = "Türkçe",     tabMove = "HAREKET", tabAim = "NİŞAN", tabTp = "DÜELLO", tabLang = "DİL", tabCrd = "KREDİ", speed = "Hız", jump = "Zıplama", infJump = "Sonsuz Zıplama", noclip = "Güvenli Noclip", fly = "Serbest Uçuş", flySpd = "Uçuş Hızı", aim = "Aim Assist", aimSm = "Aim Yumuşaklık", aimRng = "Aim Menzili", clickTp = "Tıkla TP", autoClick = "Oto Tık", savePos = "Konum Kaydet", goPos = "Konuma Git", tpNear = "En Yakın TP", esp = "Oyuncu ESP", bright = "Tam Parlaklık", antiAfk = "Anti-AFK", rejoin = "Sunucuya Dön", close = "Kapat ve Temizle", exitBadge = "KNY_HUB V1.5  •  ONAY", exitAsk = "Scripti kapatmak istediğine emin misin?", exitYes = "EVET, KAPAT", exitNo = "HAYIR, KAL", discordBtn = "DISCORD LİNKİNİ KOPYALA  •  discord.gg/vPabD5fM4", creatorLbl = "YAPAN: KENNY", testersLbl = "SCRIPT TESTERLARI: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB V1.5 Mimari ve Arayüz", testersSub = "Düello testi ve doğrulama" },
+	{ code = "TL", name = "Tagalog",    tabMove = "GALAW", tabAim = "TUTOK", tabTp = "DUELS", tabLang = "WIKA", tabCrd = "KREDITO", speed = "Bilis", jump = "Talon", infJump = "Walang Hanggang Talon", noclip = "Safe Noclip", fly = "Malayang Lipad", flySpd = "Bilis ng Lipad", aim = "Aim Assist", aimSm = "Kinis ng Aim", aimRng = "Layong Aim", clickTp = "Click TP", autoClick = "Auto Click", savePos = "I-save Pwesto", goPos = "Punta sa Pwesto", tpNear = "TP Pinakamalapit", esp = "Player ESP", bright = "Full Bright", antiAfk = "Anti-AFK", rejoin = "Muling Pumasok", close = "Isara at Linisin", exitBadge = "KNY_HUB V1.5  •  KUMPIRMA", exitAsk = "Sigurado ka bang gusto mong isara ang script?", exitYes = "OO, ISARA", exitNo = "HINDI, MANATILI", discordBtn = "KOPYAHIN ANG DISCORD LINK  •  discord.gg/vPabD5fM4", creatorLbl = "GINAWA NI: KENNY", testersLbl = "MGA TESTER NG SCRIPT: EL MEAN LOXO, ANGEL", creatorSub = "KNY_HUB V1.5 Disenyo at Sistema", testersSub = "Duel testing at proteksyon" }
 }
 
 local CurLang = Languages[1]
@@ -322,11 +326,12 @@ FovCircle.Visible = false
 FovCircle.ZIndex = 12
 FovCircle.Parent = ScreenGui
 Round(FovCircle, 999)
-local FovStroke = Stroke(FovCircle, PinkTheme.Main, 2.2, 0.1)
+local FovStroke = Stroke(FovCircle, PinkTheme.Main, 2.2, 0.08)
 
+-- Sistema de notificaciones remodelado V1.5
 local ToastStack = Instance.new("Frame")
-ToastStack.Size = UDim2.new(0, 336, 1, -24)
-ToastStack.Position = UDim2.new(1, -348, 0, 12)
+ToastStack.Size = UDim2.new(0, 344, 1, -24)
+ToastStack.Position = UDim2.new(1, -356, 0, 12)
 ToastStack.BackgroundTransparency = 1
 ToastStack.ZIndex = 95
 ToastStack.Parent = ScreenGui
@@ -344,18 +349,27 @@ local function Notify(title, msg, col, isErr)
 	local accent = col or PinkTheme.Accent
 
 	local card = Instance.new("Frame")
-	card.Size = UDim2.new(1, 0, 0, 80)
-	card.Position = UDim2.new(0.28, 0, 0, 0)
+	card.Size = UDim2.new(1, 0, 0, 86)
+	card.Position = UDim2.new(0.32, 0, 0, 0)
 	card.BackgroundColor3 = PinkTheme.Bg
-	card.BackgroundTransparency = 0.03
+	card.BackgroundTransparency = 0.02
 	card.ClipsDescendants = true
 	card.ZIndex = 96
 	card.Parent = ToastStack
-	Round(card, 14)
-	Stroke(card, accent, 2, 0)
+	Round(card, 15)
+	Stroke(card, accent, 2.1, 0)
+
+	local sideStrip = Instance.new("Frame")
+	sideStrip.Size = UDim2.new(0, 5, 1, -14)
+	sideStrip.Position = UDim2.new(0, 5, 0, 7)
+	sideStrip.BackgroundColor3 = accent
+	sideStrip.BorderSizePixel = 0
+	sideStrip.ZIndex = 97
+	sideStrip.Parent = card
+	Round(sideStrip, 3)
 
 	local topRibbon = Instance.new("Frame")
-	topRibbon.Size = UDim2.new(1, 0, 0, 24)
+	topRibbon.Size = UDim2.new(1, 0, 0, 26)
 	topRibbon.BackgroundColor3 = accent
 	topRibbon.BackgroundTransparency = 0.84
 	topRibbon.BorderSizePixel = 0
@@ -363,44 +377,44 @@ local function Notify(title, msg, col, isErr)
 	topRibbon.Parent = card
 
 	local roseMedal = Instance.new("Frame")
-	roseMedal.Size = UDim2.new(0, 42, 0, 42)
-	roseMedal.Position = UDim2.new(0, 8, 0.5, -23)
+	roseMedal.Size = UDim2.new(0, 44, 0, 44)
+	roseMedal.Position = UDim2.new(0, 15, 0.5, -24)
 	roseMedal.BackgroundColor3 = PinkTheme.Panel
 	roseMedal.ZIndex = 97
 	roseMedal.Parent = card
-	Round(roseMedal, 21)
-	Stroke(roseMedal, accent, 1.5, 0)
+	Round(roseMedal, 22)
+	Stroke(roseMedal, accent, 1.6, 0)
 
 	local _, nPetals = BuildRoseFlower(
 		roseMedal,
-		34,
+		36,
 		0.5,
 		0.5,
 		98,
-		0.05,
-		isErr and Color3.fromRGB(153, 27, 60) or PinkTheme.RoseDeep,
-		isErr and Color3.fromRGB(251, 113, 133) or PinkTheme.RosePetal,
+		0.04,
+		isErr and Color3.fromRGB(168, 24, 68) or PinkTheme.RoseDeep,
+		isErr and Color3.fromRGB(255, 118, 154) or PinkTheme.RosePetal,
 		accent,
 		PinkTheme.RoseSoft
 	)
 	table.insert(ActiveRosePetals, nPetals)
 
 	local badgePill = Instance.new("TextLabel")
-	badgePill.Size = UDim2.new(0, 68, 0, 16)
-	badgePill.Position = UDim2.new(1, -76, 0, 5)
+	badgePill.Size = UDim2.new(0, 74, 0, 17)
+	badgePill.Position = UDim2.new(1, -82, 0, 5)
 	badgePill.BackgroundColor3 = PinkTheme.Card
 	badgePill.Font = Enum.Font.GothamBlack
 	badgePill.TextSize = 8
 	badgePill.TextColor3 = accent
-	badgePill.Text = isErr and "ALERTA" or "KNY ROSA"
+	badgePill.Text = isErr and "SAFE ALERT" or "V1.5 ROSA"
 	badgePill.ZIndex = 98
 	badgePill.Parent = card
 	Round(badgePill, 6)
-	Stroke(badgePill, accent, 1, 0.35)
+	Stroke(badgePill, accent, 1, 0.25)
 
 	local l1 = Instance.new("TextLabel")
-	l1.Size = UDim2.new(1, -140, 0, 18)
-	l1.Position = UDim2.new(0, 58, 0, 4)
+	l1.Size = UDim2.new(1, -152, 0, 18)
+	l1.Position = UDim2.new(0, 66, 0, 5)
 	l1.BackgroundTransparency = 1
 	l1.Font = Enum.Font.GothamBlack
 	l1.TextSize = 11
@@ -412,8 +426,8 @@ local function Notify(title, msg, col, isErr)
 	l1.Parent = card
 
 	local l2 = Instance.new("TextLabel")
-	l2.Size = UDim2.new(1, -68, 0, 38)
-	l2.Position = UDim2.new(0, 58, 0, 24)
+	l2.Size = UDim2.new(1, -76, 0, 42)
+	l2.Position = UDim2.new(0, 66, 0, 27)
 	l2.BackgroundTransparency = 1
 	l2.Font = Enum.Font.GothamBold
 	l2.TextSize = 10
@@ -426,8 +440,8 @@ local function Notify(title, msg, col, isErr)
 	l2.Parent = card
 
 	local lifeBg = Instance.new("Frame")
-	lifeBg.Size = UDim2.new(1, -24, 0, 4)
-	lifeBg.Position = UDim2.new(0, 12, 1, -8)
+	lifeBg.Size = UDim2.new(1, -26, 0, 4)
+	lifeBg.Position = UDim2.new(0, 13, 1, -8)
 	lifeBg.BackgroundColor3 = PinkTheme.Card2
 	lifeBg.BorderSizePixel = 0
 	lifeBg.ZIndex = 97
@@ -446,11 +460,11 @@ local function Notify(title, msg, col, isErr)
 		Position = UDim2.new(0, 0, 0, 0)
 	}):Play()
 
-	TweenService:Create(lifeFill, TweenInfo.new(3.4, Enum.EasingStyle.Linear), {
+	TweenService:Create(lifeFill, TweenInfo.new(3.5, Enum.EasingStyle.Linear), {
 		Size = UDim2.new(0, 0, 1, 0)
 	}):Play()
 
-	task.delay(3.45, function()
+	task.delay(3.55, function()
 		for i = #ActiveRosePetals, 1, -1 do
 			if ActiveRosePetals[i] == nPetals then
 				table.remove(ActiveRosePetals, i)
@@ -459,7 +473,7 @@ local function Notify(title, msg, col, isErr)
 		if card and card.Parent then
 			TweenService:Create(card, TweenInfo.new(0.22), {
 				BackgroundTransparency = 1,
-				Position = UDim2.new(0.22, 0, 0, 0)
+				Position = UDim2.new(0.24, 0, 0, 0)
 			}):Play()
 			task.wait(0.24)
 			if card and card.Parent then card:Destroy() end
@@ -467,11 +481,98 @@ local function Notify(title, msg, col, isErr)
 	end)
 end
 
+-- Pantalla previa de 5 segundos: ACTUALIZACION V1.5
+local UpdateBanner = Instance.new("Frame")
+UpdateBanner.Size = UDim2.new(1, 0, 1, 0)
+UpdateBanner.Position = UDim2.new(0, 0, 0, 0)
+UpdateBanner.BackgroundColor3 = PinkTheme.Bg
+UpdateBanner.BackgroundTransparency = 0
+UpdateBanner.ZIndex = 135
+UpdateBanner.Parent = ScreenGui
+
+BuildRoseFlower(UpdateBanner, 112, 0.16, 0.25, 136, 0.2)
+BuildRoseFlower(UpdateBanner, 122, 0.84, 0.25, 136, 0.2)
+BuildRoseFlower(UpdateBanner, 116, 0.18, 0.78, 136, 0.2)
+BuildRoseFlower(UpdateBanner, 108, 0.82, 0.78, 136, 0.2)
+
+local UpdCard = Instance.new("Frame")
+UpdCard.Size = UDim2.new(0, 386, 0, 206)
+UpdCard.Position = UDim2.new(0.5, -193, 0.5, -103)
+UpdCard.BackgroundColor3 = PinkTheme.Panel
+UpdCard.BackgroundTransparency = 0.03
+UpdCard.ZIndex = 137
+UpdCard.Parent = UpdateBanner
+Round(UpdCard, 18)
+Stroke(UpdCard, PinkTheme.Main, 2.2, 0)
+
+local UpdTag = Instance.new("TextLabel")
+UpdTag.Size = UDim2.new(1, -24, 0, 18)
+UpdTag.Position = UDim2.new(0, 12, 0, 12)
+UpdTag.BackgroundTransparency = 1
+UpdTag.Font = Enum.Font.GothamBlack
+UpdTag.TextSize = 10
+UpdTag.TextColor3 = PinkTheme.Accent
+UpdTag.Text = "KNY_HUB • NUEVA VERSIÓN ROSA + ANTI-BAN DUELOS"
+UpdTag.ZIndex = 138
+UpdTag.Parent = UpdCard
+
+local UpdMainTitle = Instance.new("TextLabel")
+UpdMainTitle.Size = UDim2.new(1, -24, 0, 38)
+UpdMainTitle.Position = UDim2.new(0, 12, 0, 34)
+UpdMainTitle.BackgroundTransparency = 1
+UpdMainTitle.Font = Enum.Font.GothamBlack
+UpdMainTitle.TextSize = 24
+UpdMainTitle.TextColor3 = TxtSharp
+UpdMainTitle.Text = "ACTUALIZACION V1.5"
+UpdMainTitle.ZIndex = 138
+UpdMainTitle.Parent = UpdCard
+
+local UpdSub = Instance.new("TextLabel")
+UpdSub.Size = UDim2.new(1, -28, 0, 34)
+UpdSub.Position = UDim2.new(0, 14, 0, 74)
+UpdSub.BackgroundTransparency = 1
+UpdSub.Font = Enum.Font.GothamBold
+UpdSub.TextSize = 10
+UpdSub.TextColor3 = TxtRead
+UpdSub.TextWrapped = true
+UpdSub.Text = "Nuevo tema rosa completo, rosas mejoradas, seguridad en duelos y notificaciones remodeladas."
+UpdSub.ZIndex = 138
+UpdSub.Parent = UpdCard
+
+local UpdBarBg = Instance.new("Frame")
+UpdBarBg.Size = UDim2.new(1, -28, 0, 18)
+UpdBarBg.Position = UDim2.new(0, 14, 0, 118)
+UpdBarBg.BackgroundColor3 = PinkTheme.Bg
+UpdBarBg.ZIndex = 138
+UpdBarBg.Parent = UpdCard
+Round(UpdBarBg, 8)
+Stroke(UpdBarBg, PinkTheme.Main, 1.2, 0.2)
+
+local UpdBarFill = Instance.new("Frame")
+UpdBarFill.Size = UDim2.new(0, 0, 1, 0)
+UpdBarFill.BackgroundColor3 = PinkTheme.Main
+UpdBarFill.ZIndex = 139
+UpdBarFill.Parent = UpdBarBg
+Round(UpdBarFill, 8)
+
+local UpdCount = Instance.new("TextLabel")
+UpdCount.Size = UDim2.new(1, -28, 0, 26)
+UpdCount.Position = UDim2.new(0, 14, 0, 146)
+UpdCount.BackgroundTransparency = 1
+UpdCount.Font = Enum.Font.GothamBlack
+UpdCount.TextSize = 12
+UpdCount.TextColor3 = ColPin
+UpdCount.Text = "Iniciando pantalla de carga en 5.0s..."
+UpdCount.ZIndex = 138
+UpdCount.Parent = UpdCard
+
+-- Pantalla de carga principal (después de los 5s de ACTUALIZACION V1.5)
 local LoadScreen = Instance.new("Frame")
 LoadScreen.Size = UDim2.new(1, 0, 1, 0)
 LoadScreen.Position = UDim2.new(0, 0, 0, 0)
 LoadScreen.BackgroundColor3 = PinkTheme.Bg
 LoadScreen.BackgroundTransparency = 0
+LoadScreen.Visible = false
 LoadScreen.ZIndex = 120
 LoadScreen.Parent = ScreenGui
 
@@ -494,16 +595,16 @@ LoadScrim.BorderSizePixel = 0
 LoadScrim.ZIndex = 122
 LoadScrim.Parent = LoadScreen
 
-local rLoad1, pLoad1 = BuildRoseFlower(LoadScreen, 98, 0.14, 0.24, 123, 0.25)
-local rLoad2, pLoad2 = BuildRoseFlower(LoadScreen, 114, 0.86, 0.26, 123, 0.23)
-local rLoad3, pLoad3 = BuildRoseFlower(LoadScreen, 106, 0.18, 0.78, 123, 0.25)
-local rLoad4, pLoad4 = BuildRoseFlower(LoadScreen, 94, 0.84, 0.76, 123, 0.27)
+local rLoad1, pLoad1 = BuildRoseFlower(LoadScreen, 102, 0.14, 0.24, 123, 0.22)
+local rLoad2, pLoad2 = BuildRoseFlower(LoadScreen, 118, 0.86, 0.26, 123, 0.20)
+local rLoad3, pLoad3 = BuildRoseFlower(LoadScreen, 110, 0.18, 0.78, 123, 0.22)
+local rLoad4, pLoad4 = BuildRoseFlower(LoadScreen, 98, 0.84, 0.76, 123, 0.24)
 
 local _, LoadOrbit, _, LoadBadge = BuildKnyLogo(
 	LoadScreen,
-	96,
-	UDim2.new(0.5, -48, 0.5, -178),
-	UDim2.new(0.5, -48, 0.5, -178),
+	98,
+	UDim2.new(0.5, -49, 0.5, -180),
+	UDim2.new(0.5, -49, 0.5, -180),
 	124
 )
 
@@ -525,7 +626,7 @@ LPre.Font = Enum.Font.GothamBold
 LPre.TextSize = 9
 LPre.TextColor3 = PinkTheme.Accent
 LPre.TextXAlignment = Enum.TextXAlignment.Left
-LPre.Text = "KNY_HUB • ROSAS & ESTILO NÍTIDO"
+LPre.Text = "KNY_HUB V1.5 • ROSAS MEJORADAS & SEGURIDAD"
 LPre.ZIndex = 126
 LPre.Parent = LoadBox
 
@@ -537,7 +638,7 @@ LTitle.Font = Enum.Font.GothamBlack
 LTitle.TextSize = 19
 LTitle.TextColor3 = TxtSharp
 LTitle.TextXAlignment = Enum.TextXAlignment.Left
-LTitle.Text = "KNY_HUB  •  ROSES EDITION"
+LTitle.Text = "KNY_HUB  •  V1.5 PINK EDITION"
 LTitle.ZIndex = 126
 LTitle.Parent = LoadBox
 
@@ -578,7 +679,7 @@ LStatus.Font = Enum.Font.GothamBold
 LStatus.TextSize = 10
 LStatus.TextColor3 = TxtSharp
 LStatus.TextXAlignment = Enum.TextXAlignment.Left
-LStatus.Text = "Iniciando KNY_HUB..."
+LStatus.Text = "Iniciando KNY_HUB V1.5..."
 LStatus.ZIndex = 126
 LStatus.Parent = LoadBox
 
@@ -674,7 +775,7 @@ KPre.Font = Enum.Font.GothamBold
 KPre.TextSize = 9
 KPre.TextColor3 = PinkTheme.Accent
 KPre.TextXAlignment = Enum.TextXAlignment.Left
-KPre.Text = "KNY_HUB • KEY DURA 3 HORAS • 100 TOQUES + PIN"
+KPre.Text = "KNY_HUB V1.5 • KEY DURA 3 HORAS • 100 TOQUES + PIN"
 KPre.ZIndex = 41
 KPre.Parent = KeyPanel
 
@@ -922,8 +1023,8 @@ ExitPrompt.Parent = ScreenGui
 Round(ExitPrompt, 18)
 Stroke(ExitPrompt, PinkTheme.Main, 2, 0)
 
-BuildRoseFlower(ExitPrompt, 76, 0.12, 0.84, 105, 0.35)
-BuildRoseFlower(ExitPrompt, 76, 0.88, 0.84, 105, 0.35)
+BuildRoseFlower(ExitPrompt, 80, 0.12, 0.84, 105, 0.3)
+BuildRoseFlower(ExitPrompt, 80, 0.88, 0.84, 105, 0.3)
 
 local ExitHeader = Instance.new("Frame")
 ExitHeader.Size = UDim2.new(1, 0, 0, 38)
@@ -990,28 +1091,28 @@ OnLangChange(function(lg)
 end)
 
 local FloatMain = Instance.new("TextButton")
-FloatMain.Size = UDim2.new(0, 138, 0, 44)
+FloatMain.Size = UDim2.new(0, 144, 0, 46)
 FloatMain.Position = UDim2.new(0.04, 0, 0.2, 0)
 FloatMain.BackgroundColor3 = PinkTheme.Panel
-FloatMain.BackgroundTransparency = 0.05
+FloatMain.BackgroundTransparency = 0.04
 FloatMain.Font = Enum.Font.GothamBlack
 FloatMain.TextSize = 12
 FloatMain.TextColor3 = TxtSharp
-FloatMain.Text = "KNY_HUB"
+FloatMain.Text = "KNY V1.5"
 FloatMain.Visible = false
 FloatMain.Active = true
 FloatMain.Draggable = true
 FloatMain.ZIndex = 45
 FloatMain.Parent = ScreenGui
 Round(FloatMain, 14)
-local FloatStroke = Stroke(FloatMain, PinkTheme.Accent, 2, 0)
+local FloatStroke = Stroke(FloatMain, PinkTheme.Main, 2.2, 0)
 
-local _, fRoseLeft = BuildRoseFlower(FloatMain, 30, 0.14, 0.5, 46, 0.12)
-local _, fRoseRight = BuildRoseFlower(FloatMain, 30, 0.86, 0.5, 46, 0.12)
+local _, fRoseLeft = BuildRoseFlower(FloatMain, 32, 0.14, 0.5, 46, 0.08)
+local _, fRoseRight = BuildRoseFlower(FloatMain, 32, 0.86, 0.5, 46, 0.08)
 
 local FpsPill = Instance.new("TextLabel")
-FpsPill.Size = UDim2.new(0, 86, 0, 24)
-FpsPill.Position = UDim2.new(0.04, 0, 0.2, 48)
+FpsPill.Size = UDim2.new(0, 92, 0, 24)
+FpsPill.Position = UDim2.new(0.04, 0, 0.2, 50)
 FpsPill.BackgroundColor3 = PinkTheme.Bg
 FpsPill.BackgroundTransparency = 0.1
 FpsPill.Font = Enum.Font.GothamBlack
@@ -1022,10 +1123,10 @@ FpsPill.Visible = false
 FpsPill.ZIndex = 45
 FpsPill.Parent = ScreenGui
 Round(FpsPill, 8)
-Stroke(FpsPill, PinkTheme.Main, 1.2, 0.15)
+Stroke(FpsPill, PinkTheme.Main, 1.3, 0.1)
 
 local FloatAim = Instance.new("TextButton")
-FloatAim.Size = UDim2.new(0, 98, 0, 36)
+FloatAim.Size = UDim2.new(0, 102, 0, 36)
 FloatAim.Position = UDim2.new(0.82, 0, 0.52, 0)
 FloatAim.BackgroundColor3 = PinkTheme.Panel
 FloatAim.Font = Enum.Font.GothamBlack
@@ -1041,8 +1142,8 @@ Round(FloatAim, 10)
 Stroke(FloatAim, PinkTheme.Accent, 1.5, 0)
 
 local Win = Instance.new("Frame")
-Win.Size = UDim2.new(0, 424, 0, 348)
-Win.Position = UDim2.new(0.5, -212, 0.5, -174)
+Win.Size = UDim2.new(0, 424, 0, 354)
+Win.Position = UDim2.new(0.5, -212, 0.5, -177)
 Win.BackgroundColor3 = PinkTheme.Panel
 Win.ClipsDescendants = true
 Win.Visible = false
@@ -1051,7 +1152,7 @@ Win.Draggable = true
 Win.ZIndex = 20
 Win.Parent = ScreenGui
 Round(Win, 16)
-Stroke(Win, PinkTheme.Accent, 1.8, 0)
+Stroke(Win, PinkTheme.Main, 2, 0)
 
 if ROSE_BG_ASSET_ID ~= "" then
 	local winRose = Instance.new("ImageLabel")
@@ -1064,8 +1165,8 @@ if ROSE_BG_ASSET_ID ~= "" then
 	winRose.Parent = Win
 end
 
-BuildRoseFlower(Win, 118, 0.14, 0.78, 20, 0.34)
-BuildRoseFlower(Win, 118, 0.86, 0.78, 20, 0.34)
+BuildRoseFlower(Win, 126, 0.14, 0.78, 20, 0.28)
+BuildRoseFlower(Win, 126, 0.86, 0.78, 20, 0.28)
 
 local WatermarkHub = Instance.new("TextLabel")
 WatermarkHub.Size = UDim2.new(1, 0, 0, 36)
@@ -1074,8 +1175,8 @@ WatermarkHub.BackgroundTransparency = 1
 WatermarkHub.Font = Enum.Font.GothamBlack
 WatermarkHub.TextSize = 24
 WatermarkHub.TextColor3 = PinkTheme.Accent
-WatermarkHub.TextTransparency = 0.78
-WatermarkHub.Text = "KNY_HUB"
+WatermarkHub.TextTransparency = 0.76
+WatermarkHub.Text = "KNY_HUB V1.5"
 WatermarkHub.ZIndex = 20
 WatermarkHub.Parent = Win
 
@@ -1111,7 +1212,7 @@ WinTitle.Font = Enum.Font.GothamBlack
 WinTitle.TextSize = 14
 WinTitle.TextColor3 = TxtSharp
 WinTitle.TextXAlignment = Enum.TextXAlignment.Left
-WinTitle.Text = "KNY_HUB  •  ROSES"
+WinTitle.Text = "KNY_HUB  •  V1.5 ROSA"
 WinTitle.ZIndex = 23
 WinTitle.Parent = Top
 
@@ -1124,7 +1225,7 @@ WinSub.TextSize = 9
 WinSub.TextColor3 = ColPin
 WinSub.TextXAlignment = Enum.TextXAlignment.Left
 WinSub.TextTruncate = Enum.TextTruncate.AtEnd
-WinSub.Text = "Key: 03:00:00 • ES"
+WinSub.Text = "Key: 03:00:00 • ES • ANTI-BAN ON"
 WinSub.ZIndex = 23
 WinSub.Parent = Top
 
@@ -1256,19 +1357,82 @@ local function AddTab(idKey, langKey, ord)
 	return MakePage(idKey)
 end
 
-local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, cb, isFixedText)
+-- Seguridad centralizada para duelos y anti-ban
+local State = {
+	AntiBanStrict = true,
+	DuelMode = false,
+	Speed = 24,
+	Jump = 56,
+	InfJump = false,
+	Bhop = false,
+	LowGrav = false,
+	Noclip = false,
+	Fly = false,
+	FlySpeed = 52,
+	Spin = false,
+	SpinSpeed = 12,
+	FovCam = 75,
+	Aim = false,
+	AimRange = 220,
+	AimSmooth = 22,
+	ShowFov = true,
+	FovRgb = false,
+	FovRadius = 110,
+	HitboxExp = false,
+	HitboxSize = 6,
+	ClickTp = false,
+	AutoClick = false,
+	Esp = false,
+	Bright = false,
+	FpsBoost = false,
+	ShowFps = true,
+	AntiAfk = true,
+	SavedCF = nil,
+	LastDash = 0,
+	LastAction = 0
+}
+
+local function SafeClampVal(kind, val)
+	if not State.AntiBanStrict then
+		if kind == "speed" then return math.clamp(val, 16, 140) end
+		if kind == "jump" then return math.clamp(val, 50, 240) end
+		if kind == "fly" then return math.clamp(val, 25, 220) end
+		if kind == "spin" then return math.clamp(val, 4, 45) end
+		if kind == "fov" then return math.clamp(val, 50, 260) end
+		if kind == "hitbox" then return math.clamp(val, 4, 18) end
+	end
+	if kind == "speed" then return math.clamp(val, 16, State.DuelMode and 30 or 38) end
+	if kind == "jump" then return math.clamp(val, 50, State.DuelMode and 68 or 80) end
+	if kind == "fly" then return math.clamp(val, 25, State.DuelMode and 55 or 72) end
+	if kind == "spin" then return math.clamp(val, 4, 18) end
+	if kind == "fov" then return math.clamp(val, 50, 165) end
+	if kind == "hitbox" then return math.clamp(val, 4, 8) end
+	return val
+end
+
+local function CanRunSafeAction(cooldownSec)
+	local now = os.clock()
+	if now - State.LastAction < (cooldownSec or 0.35) then
+		Notify("ANTI-BAN", "Espera un instante para evitar picos en duelos", ColWarn, true)
+		return false
+	end
+	State.LastAction = now
+	return true
+end
+
+local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, cb, isFixedText, guardKey)
 	local st = def == true
 	local box = Instance.new("Frame")
-	box.Size = UDim2.new(1, 0, 0, 66)
+	box.Size = UDim2.new(1, 0, 0, 68)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.08
+	box.BackgroundTransparency = 0.06
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
-	Stroke(box, PinkTheme.Card2, 1, 0.2)
+	Stroke(box, PinkTheme.Main, 1, 0.45)
 
 	local lPre = Instance.new("TextLabel")
-	lPre.Size = UDim2.new(1, -74, 0, 12)
+	lPre.Size = UDim2.new(1, -135, 0, 12)
 	lPre.Position = UDim2.new(0, 10, 0, 4)
 	lPre.BackgroundTransparency = 1
 	lPre.Font = Enum.Font.GothamBold
@@ -1279,9 +1443,22 @@ local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, c
 	lPre.ZIndex = 24
 	lPre.Parent = box
 
+	local safePill = Instance.new("TextLabel")
+	safePill.Size = UDim2.new(0, 64, 0, 14)
+	safePill.Position = UDim2.new(1, -132, 0, 4)
+	safePill.BackgroundColor3 = PinkTheme.Bg
+	safePill.Font = Enum.Font.GothamBlack
+	safePill.TextSize = 7.5
+	safePill.TextColor3 = ColOk
+	safePill.Text = guardKey or "SAFE GUARD"
+	safePill.ZIndex = 24
+	safePill.Parent = box
+	Round(safePill, 5)
+	Stroke(safePill, ColOk, 0.8, 0.3)
+
 	local lTit = Instance.new("TextLabel")
 	lTit.Size = UDim2.new(1, -74, 0, 16)
-	lTit.Position = UDim2.new(0, 10, 0, 15)
+	lTit.Position = UDim2.new(0, 10, 0, 16)
 	lTit.BackgroundTransparency = 1
 	lTit.Font = Enum.Font.GothamBlack
 	lTit.TextSize = 11
@@ -1299,7 +1476,7 @@ local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, c
 
 	local lSub = Instance.new("TextLabel")
 	lSub.Size = UDim2.new(1, -74, 0, 14)
-	lSub.Position = UDim2.new(0, 10, 0, 31)
+	lSub.Position = UDim2.new(0, 10, 0, 32)
 	lSub.BackgroundTransparency = 1
 	lSub.Font = Enum.Font.GothamBold
 	lSub.TextSize = 9
@@ -1312,14 +1489,14 @@ local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, c
 
 	local lUse = Instance.new("TextLabel")
 	lUse.Size = UDim2.new(1, -20, 0, 16)
-	lUse.Position = UDim2.new(0, 10, 0, 46)
+	lUse.Position = UDim2.new(0, 10, 0, 48)
 	lUse.BackgroundTransparency = 1
 	lUse.Font = Enum.Font.Gotham
 	lUse.TextSize = 8
 	lUse.TextColor3 = TxtRead
 	lUse.TextXAlignment = Enum.TextXAlignment.Left
 	lUse.TextTruncate = Enum.TextTruncate.AtEnd
-	lUse.Text = "Sirve para: " .. tostring(infoTxt)
+	lUse.Text = "Seguridad & uso: " .. tostring(infoTxt)
 	lUse.ZIndex = 24
 	lUse.Parent = box
 
@@ -1352,16 +1529,18 @@ local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, c
 	end
 end
 
-local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, step, minV, maxV, cb, isFixedText)
+local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, step, minV, maxV, cb, isFixedText, clampKind)
 	local val = math.clamp(def, minV, maxV)
+	if clampKind then val = SafeClampVal(clampKind, val) end
+
 	local box = Instance.new("Frame")
-	box.Size = UDim2.new(1, 0, 0, 66)
+	box.Size = UDim2.new(1, 0, 0, 68)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.08
+	box.BackgroundTransparency = 0.06
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
-	Stroke(box, PinkTheme.Card2, 1, 0.2)
+	Stroke(box, PinkTheme.Main, 1, 0.45)
 
 	local lPre = Instance.new("TextLabel")
 	lPre.Size = UDim2.new(1, -118, 0, 12)
@@ -1377,7 +1556,7 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 
 	local lTit = Instance.new("TextLabel")
 	lTit.Size = UDim2.new(1, -118, 0, 16)
-	lTit.Position = UDim2.new(0, 10, 0, 15)
+	lTit.Position = UDim2.new(0, 10, 0, 16)
 	lTit.BackgroundTransparency = 1
 	lTit.Font = Enum.Font.GothamBlack
 	lTit.TextSize = 11
@@ -1388,7 +1567,7 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 
 	local lSub = Instance.new("TextLabel")
 	lSub.Size = UDim2.new(1, -118, 0, 14)
-	lSub.Position = UDim2.new(0, 10, 0, 31)
+	lSub.Position = UDim2.new(0, 10, 0, 32)
 	lSub.BackgroundTransparency = 1
 	lSub.Font = Enum.Font.GothamBold
 	lSub.TextSize = 9
@@ -1401,14 +1580,14 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 
 	local lUse = Instance.new("TextLabel")
 	lUse.Size = UDim2.new(1, -20, 0, 16)
-	lUse.Position = UDim2.new(0, 10, 0, 46)
+	lUse.Position = UDim2.new(0, 10, 0, 48)
 	lUse.BackgroundTransparency = 1
 	lUse.Font = Enum.Font.Gotham
 	lUse.TextSize = 8
 	lUse.TextColor3 = TxtRead
 	lUse.TextXAlignment = Enum.TextXAlignment.Left
 	lUse.TextTruncate = Enum.TextTruncate.AtEnd
-	lUse.Text = "Sirve para: " .. tostring(infoTxt)
+	lUse.Text = "Seguridad & uso: " .. tostring(infoTxt)
 	lUse.ZIndex = 24
 	lUse.Parent = box
 
@@ -1437,6 +1616,11 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 	Round(plus, 7)
 
 	local function sync()
+		if clampKind then
+			val = SafeClampVal(clampKind, val)
+		else
+			val = math.clamp(val, minV, maxV)
+		end
 		local label = isFixedText and tostring(titleKeyOrFixed) or tostring(CurLang[titleKeyOrFixed] or titleKeyOrFixed)
 		lTit.Text = label .. ": " .. tostring(math.floor(val + 0.5))
 		if cb then cb(val) end
@@ -1452,20 +1636,25 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 
 	plus.MouseButton1Click:Connect(function()
 		PlaySfx(SndTap)
-		val = math.clamp(val + step, minV, maxV)
+		local nextV = math.clamp(val + step, minV, maxV)
+		local capped = clampKind and SafeClampVal(clampKind, nextV) or nextV
+		if clampKind and nextV > capped then
+			Notify("LÍMITE ANTI-BAN", "Tope seguro activo (" .. capped .. ") para evitar baneo", ColPin)
+		end
+		val = capped
 		sync()
 	end)
 end
 
 local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, cb, isFixedText, customBg)
 	local box = Instance.new("Frame")
-	box.Size = UDim2.new(1, 0, 0, 62)
+	box.Size = UDim2.new(1, 0, 0, 64)
 	box.BackgroundColor3 = PinkTheme.Card
-	box.BackgroundTransparency = 0.08
+	box.BackgroundTransparency = 0.06
 	box.ZIndex = 23
 	box.Parent = page
 	Round(box, 10)
-	Stroke(box, customBg or PinkTheme.Card2, customBg and 1.3 or 1, customBg and 0 or 0.2)
+	Stroke(box, customBg or PinkTheme.Main, customBg and 1.3 or 1, customBg and 0 or 0.45)
 
 	local lPre = Instance.new("TextLabel")
 	lPre.Size = UDim2.new(1, -20, 0, 12)
@@ -1499,14 +1688,14 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 
 	local lUse = Instance.new("TextLabel")
 	lUse.Size = UDim2.new(1, -20, 0, 15)
-	lUse.Position = UDim2.new(0, 10, 0, 44)
+	lUse.Position = UDim2.new(0, 10, 0, 45)
 	lUse.BackgroundTransparency = 1
 	lUse.Font = Enum.Font.Gotham
 	lUse.TextSize = 8
 	lUse.TextColor3 = TxtRead
 	lUse.TextXAlignment = Enum.TextXAlignment.Left
 	lUse.TextTruncate = Enum.TextTruncate.AtEnd
-	lUse.Text = "Sirve para: " .. tostring(infoTxt)
+	lUse.Text = "Seguridad & uso: " .. tostring(infoTxt)
 	lUse.ZIndex = 24
 	lUse.Parent = box
 
@@ -1611,36 +1800,6 @@ local function AddGoldCreditCard(page, roleKey, subKey, isMainCreator, onTap)
 	end)
 end
 
-local State = {
-	Speed = 28,
-	Jump = 60,
-	InfJump = false,
-	Bhop = false,
-	LowGrav = false,
-	Noclip = false,
-	Fly = false,
-	FlySpeed = 70,
-	Spin = false,
-	SpinSpeed = 16,
-	FovCam = 75,
-	Aim = false,
-	AimRange = 360,
-	AimSmooth = 28,
-	ShowFov = true,
-	FovRgb = false,
-	FovRadius = 115,
-	HitboxExp = false,
-	HitboxSize = 8,
-	ClickTp = false,
-	AutoClick = false,
-	Esp = false,
-	Bright = false,
-	FpsBoost = false,
-	ShowFps = true,
-	AntiAfk = true,
-	SavedCF = nil
-}
-
 local SavedAutoRotate = nil
 local function SetSpinBot(on)
 	State.Spin = on
@@ -1663,6 +1822,7 @@ local function IsMobileClient()
 end
 
 local function UpdateFovVisual()
+	State.FovRadius = SafeClampVal("fov", State.FovRadius)
 	local diam = State.FovRadius * 2
 	FovCircle.Size = UDim2.new(0, diam, 0, diam)
 	FovCircle.Position = UDim2.new(0.5, -State.FovRadius, 0.5, -State.FovRadius)
@@ -1703,6 +1863,13 @@ local function Root()
 end
 
 local function ApplyStats()
+	State.Speed = SafeClampVal("speed", State.Speed)
+	State.Jump = SafeClampVal("jump", State.Jump)
+	State.FlySpeed = SafeClampVal("fly", State.FlySpeed)
+	State.SpinSpeed = SafeClampVal("spin", State.SpinSpeed)
+	State.HitboxSize = SafeClampVal("hitbox", State.HitboxSize)
+	State.FovRadius = SafeClampVal("fov", State.FovRadius)
+
 	local h = Hum()
 	if h and not State.Fly then
 		h.WalkSpeed = State.Speed
@@ -1712,7 +1879,7 @@ local function ApplyStats()
 	if Camera then
 		Camera.FieldOfView = State.FovCam
 	end
-	Workspace.Gravity = State.LowGrav and 68 or 196.2
+	Workspace.Gravity = State.LowGrav and 95 or 196.2
 end
 
 local SavedDecals = {}
@@ -1750,7 +1917,7 @@ local function SetFpsBoost(on)
 				obj.Enabled = false
 			end
 		end
-		Notify("FPS BOOST", "Efectos pesados desactivados y rendimiento al máximo", ColOk)
+		Notify("FPS BOOST", "Efectos pesados desactivados para mayor fluidez en duelos", ColOk)
 	else
 		Lighting.GlobalShadows = true
 		pcall(function() settings().Rendering.QualityLevel = OrigQuality end)
@@ -1789,6 +1956,7 @@ end
 local function UpdateHitboxes()
 	ClearHitboxes()
 	if not State.HitboxExp then return end
+	local sz = SafeClampVal("hitbox", State.HitboxSize)
 	for _, plr in ipairs(Players:GetPlayers()) do
 		if plr ~= lp and plr.Character then
 			local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
@@ -1798,8 +1966,8 @@ local function UpdateHitboxes()
 					Transparency = hrp.Transparency,
 					CanCollide = hrp.CanCollide
 				}
-				hrp.Size = Vector3.new(State.HitboxSize, State.HitboxSize, State.HitboxSize)
-				hrp.Transparency = 0.72
+				hrp.Size = Vector3.new(sz, sz, sz)
+				hrp.Transparency = 0.78
 				hrp.CanCollide = false
 			end
 		end
@@ -1876,6 +2044,7 @@ local function GetAimTarget()
 	if not r or not Camera then return nil end
 	local best, bestScore = nil, math.huge
 	local mid = Vector2.new(Camera.ViewportSize.X * 0.5, Camera.ViewportSize.Y * 0.5)
+	local maxRng = State.AntiBanStrict and math.min(State.AimRange, 260) or State.AimRange
 
 	for _, plr in ipairs(Players:GetPlayers()) do
 		if plr ~= lp and plr.Character then
@@ -1883,7 +2052,7 @@ local function GetAimTarget()
 			local part = plr.Character:FindFirstChild("Head") or plr.Character:FindFirstChild("HumanoidRootPart")
 			if h and h.Health > 0 and part then
 				local dist = (part.Position - r.Position).Magnitude
-				if dist <= State.AimRange then
+				if dist <= maxRng then
 					local sp, vis = Camera:WorldToViewportPoint(part.Position)
 					if vis then
 						local screenD = (Vector2.new(sp.X, sp.Y) - mid).Magnitude
@@ -1902,9 +2071,27 @@ local function GetAimTarget()
 	return best
 end
 
+local function TriggerDuelDash()
+	local now = os.clock()
+	if now - State.LastDash < 1.2 then
+		Notify("DASH DUELO", "Enfriamiento anti-ban activo (1.2s)", ColPin)
+		return
+	end
+	local r = Root()
+	local h = Hum()
+	if not r or not h then return end
+	State.LastDash = now
+	local dir = h.MoveDirection.Magnitude > 0.1 and h.MoveDirection.Unit or (Camera and Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z).Unit) or r.CFrame.LookVector
+	local dist = State.AntiBanStrict and 10 or 16
+	local ray = Workspace:Raycast(r.Position, dir * (dist + 2))
+	local safeDist = ray and math.max(0, (ray.Position - r.Position).Magnitude - 2.5) or dist
+	r.CFrame = r.CFrame + (dir * safeDist)
+	Notify("DASH SEGURO", "Impulso corto de " .. math.floor(safeDist) .. " studs en duelo", ColOk)
+end
+
 local pMove = AddTab("MOVER", "tabMove", 1)
 local pAim  = AddTab("MIRA", "tabAim", 2)
-local pTp   = AddTab("TP/CLIC", "tabTp", 3)
+local pTp   = AddTab("DUELOS", "tabTp", 3)
 local pLang = AddTab("IDIOMA", "tabLang", 4)
 local pCrd  = AddTab("CRÉDITOS", "tabCrd", 5)
 OpenTab("MOVER")
@@ -1921,86 +2108,173 @@ AddRichAction(
 	PinkTheme.DiscordBlue
 )
 
-AddRichStepper(pMove, "PRE • AGILIDAD", "speed", "Desplazamiento rápido", "aumentar tu rapidez al moverte.", State.Speed, 4, 16, 140, function(v) State.Speed = v ApplyStats() end)
-AddRichStepper(pMove, "PRE • IMPULSO", "jump", "Altura de salto", "saltar más alto en el mapa.", State.Jump, 10, 50, 240, function(v) State.Jump = v ApplyStats() end)
-AddRichToggle(pMove, "PRE • AIRE", "infJump", "Saltar sin tocar piso", "encadenar saltos en el aire.", false, function(v) State.InfJump = v Notify("SALTO INFINITO", v and "Activado" or "Desactivado", ColOk) end)
-AddRichToggle(pMove, "PRE • RITMO", "Bhop Auto-Salto", "Salta al avanzar", "saltar automáticamente mientras caminas.", false, function(v) State.Bhop = v Notify("BHOP", v and "Auto-salto activado" or "Auto-salto desactivado", PinkTheme.Accent) end, true)
-AddRichToggle(pMove, "PRE • GRAVEDAD", "Gravedad Baja", "Flota más al saltar", "reducir la gravedad del mapa.", false, function(v) State.LowGrav = v ApplyStats() Notify("GRAVEDAD", v and "Gravedad baja ON" or "Gravedad normal", ColPin) end, true)
-AddRichToggle(pMove, "PRE • FÍSICA", "noclip", "Cruzar obstáculos", "atravesar paredes y restaurar colisiones.", false, function(v) State.Noclip = v if v then PrepNoclip() else RestoreNoclip() end Notify("NOCLIP", v and "Noclip ON" or "Noclip OFF", PinkTheme.Accent) end)
-AddRichToggle(pMove, "PRE • VUELO", "fly", "Volar con la cámara", "desplazarte por el aire libremente.", false, function(v) State.Fly = v local h = Hum() local r = Root() if h then h.PlatformStand = v end if r then r.AssemblyLinearVelocity = Vector3.zero end if not v then ApplyStats() end Notify("FLY", v and "Fly ON" or "Fly OFF", ColOk) end)
-AddRichStepper(pMove, "PRE • VUELO", "flySpd", "Rapidez en vuelo", "ajustar velocidad mientras vuelas.", State.FlySpeed, 10, 25, 220, function(v) State.FlySpeed = v end)
-AddRichToggle(pMove, "PRE • GIRO", "SpinBot", "Giro fluido sin trabarse al correr", "girar sin bloquear tu caminar ni correr.", false, function(v)
-	SetSpinBot(v)
-	Notify("SPINBOT", v and "SpinBot fluido ON (sin trabas)" or "SpinBot OFF", PinkTheme.Accent)
-end, true)
-AddRichStepper(pMove, "PRE • GIRO", "Vel. SpinBot", "Rapidez de rotación", "ajustar qué tan rápido gira.", State.SpinSpeed, 4, 4, 45, function(v) State.SpinSpeed = v end, true)
-AddRichStepper(pMove, "PRE • CÁMARA", "FOV Cámara", "Campo de visión", "ampliar o reducir la vista de cámara.", State.FovCam, 5, 55, 115, function(v) State.FovCam = v if Camera then Camera.FieldOfView = v end end, true)
+AddRichToggle(pMove, "V1.5 • SEGURIDAD", "Escudo Anti-Ban Estricto", "Limita valores bruscos", "proteger tu cuenta en partidas y duelos.", true, function(v)
+	State.AntiBanStrict = v
+	ApplyStats()
+	UpdateFovVisual()
+	if State.HitboxExp then UpdateHitboxes() end
+	Notify("ANTI-BAN", v and "Escudo estricto ON (límites seguros)" or "Escudo flexible (bajo tu riesgo)", v and ColOk or ColWarn)
+end, true, "ANTI-BAN")
 
-local syncAimBtn = AddRichToggle(pAim, "PRE • PUNTERÍA", "aim", "Seguimiento suave", "ayudar a enfocar objetivos dentro del FOV.", false, function(v)
+AddRichStepper(pMove, "V1.5 • AGILIDAD", "speed", "Desplazamiento seguro", "aumentar velocidad dentro del tope anti-ban.", State.Speed, 2, 16, 140, function(v) State.Speed = v ApplyStats() end, false, "speed")
+AddRichStepper(pMove, "V1.5 • IMPULSO", "jump", "Altura controlada", "saltar con tope seguro anti-detección.", State.Jump, 4, 50, 240, function(v) State.Jump = v ApplyStats() end, false, "jump")
+AddRichAction(pMove, "V1.5 • MECÁNICA", "Dash Corto Seguro (Duelos)", "Avance rápido con cooldown", "esquivar ataques en duelos sin teletransporte.", PinkTheme.Accent, TriggerDuelDash, true)
+AddRichToggle(pMove, "V1.5 • AIRE", "infJump", "Saltar sin tocar piso", "impulso controlado en el aire.", false, function(v) State.InfJump = v Notify("SALTO INFINITO", v and "Activado" or "Desactivado", ColOk) end, false, "AIR SAFE")
+AddRichToggle(pMove, "V1.5 • RITMO", "Bhop Auto-Salto", "Salta al avanzar", "saltar automáticamente al moverte en duelos.", false, function(v) State.Bhop = v Notify("BHOP", v and "Auto-salto activado" or "Auto-salto desactivado", PinkTheme.Accent) end, true, "DUEL STEP")
+AddRichToggle(pMove, "V1.5 • GRAVEDAD", "Gravedad Suave", "Caída controlada", "reducir gravedad de forma segura.", false, function(v) State.LowGrav = v ApplyStats() Notify("GRAVEDAD", v and "Gravedad suave ON" or "Gravedad normal", ColPin) end, true, "SAFE PHYS")
+AddRichToggle(pMove, "V1.5 • FÍSICA", "noclip", "Cruzar obstáculos", "atravesar bordes sin bloquear el personaje.", false, function(v)
+	if v and not CanRunSafeAction(0.35) then return end
+	State.Noclip = v
+	if v then PrepNoclip() else RestoreNoclip() end
+	Notify("NOCLIP", v and "Noclip seguro ON" or "Noclip OFF", PinkTheme.Accent)
+end, false, "CLIP GUARD")
+AddRichToggle(pMove, "V1.5 • VUELO", "fly", "Vuelo controlado", "desplazarte con velocidad segura.", false, function(v)
+	if v and State.DuelMode and State.AntiBanStrict then
+		Notify("MODO DUELOS", "Fly bloqueado en Duelos + Anti-Ban para evitar baneo", ColWarn, true)
+		return
+	end
+	State.Fly = v
+	local h = Hum()
+	local r = Root()
+	if h then h.PlatformStand = v end
+	if r then r.AssemblyLinearVelocity = Vector3.zero end
+	if not v then ApplyStats() end
+	Notify("FLY", v and "Fly ON" or "Fly OFF", ColOk)
+end, false, "DUEL LOCK")
+AddRichStepper(pMove, "V1.5 • VUELO", "flySpd", "Rapidez en vuelo", "ajustar velocidad de vuelo segura.", State.FlySpeed, 5, 25, 220, function(v) State.FlySpeed = v end, false, "fly")
+AddRichToggle(pMove, "V1.5 • GIRO", "SpinBot", "Giro fluido en duelos", "rotar sin trabar el movimiento.", false, function(v)
+	SetSpinBot(v)
+	Notify("SPINBOT", v and "SpinBot fluido ON" or "SpinBot OFF", PinkTheme.Accent)
+end, true, "SMOOTH ROT")
+AddRichStepper(pMove, "V1.5 • GIRO", "Vel. SpinBot", "Rapidez de rotación", "ajustar rotación con límite anti-ban.", State.SpinSpeed, 2, 4, 45, function(v) State.SpinSpeed = v end, true, "spin")
+AddRichStepper(pMove, "V1.5 • CÁMARA", "FOV Cámara", "Campo de visión", "ampliar o reducir vista de cámara.", State.FovCam, 5, 55, 115, function(v) State.FovCam = v if Camera then Camera.FieldOfView = v end end, true)
+
+local syncAimBtn = AddRichToggle(pAim, "V1.5 • PUNTERÍA", "aim", "Seguimiento suave", "enfocar dentro del círculo rosa en duelos.", false, function(v)
 	State.Aim = v
 	FloatAim.Visible = v
 	FloatAim.Text = v and "MIRA: ON" or "MIRA: OFF"
 	FloatAim.TextColor3 = v and ColOk or ColWarn
 	UpdateFovVisual()
 	Notify("MIRA", v and "Aim Assist ON" or "Aim Assist OFF", PinkTheme.Accent)
-end)
-AddRichToggle(pAim, "PRE • FOV", "Círculo FOV Aim", "Rosa por defecto", "mostrar el anillo de alcance del Aim Assist.", true, function(v)
+end, false, "SOFT AIM")
+AddRichToggle(pAim, "V1.5 • FOV", "Círculo FOV Aim", "Rosa V1.5 por defecto", "mostrar anillo de alcance del Aim Assist.", true, function(v)
 	State.ShowFov = v
 	UpdateFovVisual()
 	Notify("FOV", v and "Círculo FOV visible" or "Círculo FOV oculto", PinkTheme.Accent)
-end, true)
-AddRichToggle(pAim, "PRE • RGB", "FOV RGB", "Cambia colores suave", "hacer que el círculo FOV brille en RGB.", false, function(v)
+end, true, "FOV RING")
+AddRichToggle(pAim, "V1.5 • RGB", "FOV RGB", "Cambia colores suave", "hacer que el círculo FOV brille en RGB.", false, function(v)
 	State.FovRgb = v
 	if not v then
 		FovStroke.Color = PinkTheme.Main
 	end
-	Notify("FOV RGB", v and "FOV RGB activado" or "FOV Rosa restaurado", v and ColPin or PinkTheme.Main)
-end, true)
-AddRichStepper(pAim, "PRE • FOV", "Radio FOV", "Tamaño del círculo", "ajustar el radio del círculo FOV.", State.FovRadius, 15, 50, 260, function(v)
+	Notify("FOV RGB", v and "FOV RGB activado" or "FOV Rosa V1.5 restaurado", v and ColPin or PinkTheme.Main)
+end, true, "COLOR FX")
+AddRichStepper(pAim, "V1.5 • FOV", "Radio FOV", "Tamaño del círculo", "ajustar radio con tope seguro.", State.FovRadius, 15, 50, 260, function(v)
 	State.FovRadius = v
 	UpdateFovVisual()
-end, true)
-AddRichStepper(pAim, "PRE • PUNTERÍA", "aimSm", "Fluidez de cámara", "ajustar qué tan suave es el giro.", State.AimSmooth, 4, 8, 60, function(v) State.AimSmooth = v end)
-AddRichStepper(pAim, "PRE • PUNTERÍA", "aimRng", "Distancia máxima", "definir el rango de alcance.", State.AimRange, 40, 80, 650, function(v) State.AimRange = v end)
-AddRichToggle(pAim, "PRE • HITBOX", "Hitbox Expander", "Amplía objetivo", "aumentar el tamaño de impacto de otros jugadores.", false, function(v)
+end, true, "fov")
+AddRichStepper(pAim, "V1.5 • PUNTERÍA", "aimSm", "Fluidez de cámara", "ajustar suavizado para no verse brusco.", State.AimSmooth, 4, 8, 60, function(v) State.AimSmooth = v end)
+AddRichStepper(pAim, "V1.5 • PUNTERÍA", "aimRng", "Distancia máxima", "definir alcance en duelos.", State.AimRange, 30, 80, 650, function(v) State.AimRange = v end)
+AddRichToggle(pAim, "V1.5 • HITBOX", "Hitbox Expander", "Escala moderada segura", "evitar tamaños extremos detectables.", false, function(v)
 	State.HitboxExp = v
 	UpdateHitboxes()
-	Notify("HITBOX", v and "Hitbox Expander ON" or "Hitbox Expander OFF", ColOk)
-end, true)
-AddRichStepper(pAim, "PRE • HITBOX", "Tamaño Hitbox", "Escala del objetivo", "ajustar tamaño del Hitbox.", State.HitboxSize, 2, 4, 18, function(v)
+	Notify("HITBOX", v and "Hitbox seguro ON" or "Hitbox OFF", ColOk)
+end, true, "SAFE SCALE")
+AddRichStepper(pAim, "V1.5 • HITBOX", "Tamaño Hitbox", "Escala del objetivo", "ajustar tamaño dentro del límite seguro.", State.HitboxSize, 1, 4, 18, function(v)
 	State.HitboxSize = v
 	if State.HitboxExp then UpdateHitboxes() end
-end, true)
+end, true, "hitbox")
 
-AddRichToggle(pTp, "PRE • TOGGLE TP", "clickTp", "ON / OFF • Toque en el suelo", "activar o apagar el teletransporte al tocar.", false, function(v)
+AddRichToggle(pTp, "V1.5 • DUELOS", "Modo Duelos Protegido", "Aplica topes anti-ban de duelo", "reducir riesgo de baneo en combates 1v1 o rondas.", false, function(v)
+	State.DuelMode = v
+	if v and State.Fly and State.AntiBanStrict then
+		State.Fly = false
+		local h = Hum()
+		if h then h.PlatformStand = false end
+	end
+	ApplyStats()
+	Notify("MODO DUELOS", v and "Protección de duelos activada" or "Modo duelos desactivado", v and ColOk or ColPin)
+end, true, "DUEL SAFE")
+AddRichToggle(pTp, "V1.5 • TOGGLE TP", "clickTp", "ON / OFF • Toque corto seguro", "avanzar hacia el punto tocado con raycast.", false, function(v)
 	State.ClickTp = v
 	Notify("TP CLICK", v and "TP Click ON • Toca donde ir" or "TP Click OFF", v and ColOk or ColWarn)
-end)
-AddRichToggle(pTp, "PRE • TOQUES", "autoClick", "Sin cambiar controles a PC", "repetir toques respetando tu control móvil/PC.", false, function(v)
+end, false, "RAY GUARD")
+AddRichToggle(pTp, "V1.5 • TOQUES", "autoClick", "Ritmo seguro con cooldown", "repetir toques sin saturar entradas.", false, function(v)
 	State.AutoClick = v
-	Notify("AUTO CLICK", v and "Auto Click ON (control nativo)" or "Auto Click OFF", ColOk)
+	Notify("AUTO CLICK", v and "Auto Click seguro ON" or "Auto Click OFF", ColOk)
+end, false, "RATE SAFE")
+AddRichAction(pTp, "V1.5 • PUNTO", "savePos", "Marca tu lugar", "guardar tu posición actual.", ColPin, function() local r = Root() if r then State.SavedCF = r.CFrame Notify("PUNTO", "Posición guardada", ColPin) end end)
+AddRichAction(pTp, "V1.5 • PUNTO", "goPos", "Vuelve a tu punto", "volver al punto con revisión anti-ban.", ColOk, function()
+	if not CanRunSafeAction(0.75) then return end
+	local r = Root()
+	if r and State.SavedCF then
+		if State.AntiBanStrict and (State.SavedCF.Position - r.Position).Magnitude > 140 then
+			Notify("ANTI-BAN", "Distancia muy larga para Anti-Ban estricto", ColWarn, true)
+			return
+		end
+		r.AssemblyLinearVelocity = Vector3.zero
+		r.CFrame = State.SavedCF
+		Notify("PUNTO", "Movido al punto guardado", ColOk)
+	else
+		Notify("PUNTO", "Sin posición guardada", ColWarn, true)
+	end
 end)
-AddRichAction(pTp, "PRE • PUNTO", "savePos", "Marca tu lugar", "guardar tu posición actual.", ColPin, function() local r = Root() if r then State.SavedCF = r.CFrame Notify("PUNTO", "Posición guardada", ColPin) end end)
-AddRichAction(pTp, "PRE • PUNTO", "goPos", "Vuelve a tu punto", "teletransportarte al punto guardado.", ColOk, function() local r = Root() if r and State.SavedCF then r.AssemblyLinearVelocity = Vector3.zero r.CFrame = State.SavedCF Notify("PUNTO", "Teletransportado", ColOk) else Notify("PUNTO", "Sin posición guardada", ColWarn, true) end end)
-AddRichAction(pTp, "PRE • JUGADOR", "tpNear", "Ir con el más cercano", "moverte cerca del jugador más próximo.", PinkTheme.Accent, function() local myR = Root() if not myR then return end local nearR, bestD = nil, math.huge for _, plr in ipairs(Players:GetPlayers()) do if plr ~= lp and plr.Character then local hrp = plr.Character:FindFirstChild("HumanoidRootPart") local h = plr.Character:FindFirstChildOfClass("Humanoid") if hrp and h and h.Health > 0 then local d = (hrp.Position - myR.Position).Magnitude if d < bestD then bestD = d nearR = hrp end end end end if nearR then myR.AssemblyLinearVelocity = Vector3.zero myR.CFrame = nearR.CFrame * CFrame.new(0, 0, -4) Notify("TP", "Movido a " .. math.floor(bestD) .. " studs", ColOk) else Notify("TP", "No hay jugadores", ColWarn, true) end end)
-AddRichAction(pTp, "PRE • INICIO", "TP al Spawn", "Volver al punto inicial", "teletransportarte al spawn del mapa.", ColPin, function() local r = Root() local sp = Workspace:FindFirstChildOfClass("SpawnLocation") if r and sp then r.AssemblyLinearVelocity = Vector3.zero r.CFrame = sp.CFrame * CFrame.new(0, 4, 0) Notify("SPAWN", "Teletransportado al Spawn", ColOk) else Notify("SPAWN", "No se encontró SpawnLocation", ColWarn, true) end end, true)
+AddRichAction(pTp, "V1.5 • JUGADOR", "tpNear", "Ir con el más cercano", "moverte cerca del oponente más próximo.", PinkTheme.Accent, function()
+	if not CanRunSafeAction(0.75) then return end
+	local myR = Root()
+	if not myR then return end
+	local nearR, bestD = nil, math.huge
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= lp and plr.Character then
+			local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
+			local h = plr.Character:FindFirstChildOfClass("Humanoid")
+			if hrp and h and h.Health > 0 then
+				local d = (hrp.Position - myR.Position).Magnitude
+				if d < bestD then bestD = d nearR = hrp end
+			end
+		end
+	end
+	if nearR then
+		if State.AntiBanStrict and bestD > 140 then
+			Notify("ANTI-BAN", "Objetivo a " .. math.floor(bestD) .. " studs (fuera de rango seguro)", ColWarn, true)
+			return
+		end
+		myR.AssemblyLinearVelocity = Vector3.zero
+		myR.CFrame = nearR.CFrame * CFrame.new(0, 0, -4)
+		Notify("TP", "Movido a " .. math.floor(bestD) .. " studs", ColOk)
+	else
+		Notify("TP", "No hay jugadores", ColWarn, true)
+	end
+end)
+AddRichAction(pTp, "V1.5 • INICIO", "TP al Spawn", "Volver al punto inicial", "teletransportarte al spawn del mapa.", ColPin, function()
+	if not CanRunSafeAction(0.75) then return end
+	local r = Root()
+	local sp = Workspace:FindFirstChildOfClass("SpawnLocation")
+	if r and sp then
+		r.AssemblyLinearVelocity = Vector3.zero
+		r.CFrame = sp.CFrame * CFrame.new(0, 4, 0)
+		Notify("SPAWN", "Teletransportado al Spawn", ColOk)
+	else
+		Notify("SPAWN", "No se encontró SpawnLocation", ColWarn, true)
+	end
+end, true)
 
-AddRichAction(pLang, "PRE • INTERFAZ APARTE", "Abrir Selector de 14 Idiomas", "Confirmación ¿Estás seguro?", "elegir entre 14 idiomas y confirmar cambio.", ColPin, function()
+AddRichAction(pLang, "V1.5 • INTERFAZ APARTE", "Abrir Selector de 14 Idiomas", "Confirmación ¿Estás seguro?", "elegir entre 14 idiomas y confirmar cambio.", ColPin, function()
 	LangWin.Visible = true
 	ConfirmBox.Visible = false
 end, true)
-AddRichToggle(pLang, "PRE • VISIÓN", "esp", "Resaltado visual", "ver siluetas de jugadores en el mapa.", false, function(v) State.Esp = v RebuildEsp() end)
-AddRichToggle(pLang, "PRE • LUZ", "bright", "Iluminación clara", "mejorar visibilidad en zonas oscuras.", false, function(v) SetBright(v) end)
-AddRichToggle(pLang, "PRE • RENDIMIENTO", "FPS Boost Real", "Quita efectos y texturas pesadas", "subir FPS reales y restaurar al apagar.", false, function(v) SetFpsBoost(v) end, true)
-AddRichToggle(pLang, "PRE • FPS", "Contador FPS en Vivo", "Muestra tus FPS actuales", "ver o esconder el contador de FPS.", true, function(v)
+AddRichToggle(pLang, "V1.5 • VISIÓN", "esp", "Resaltado visual", "ver jugadores en duelos o partidas.", false, function(v) State.Esp = v RebuildEsp() end, false, "VISUAL ESP")
+AddRichToggle(pLang, "V1.5 • LUZ", "bright", "Iluminación clara", "mejorar visibilidad en zonas oscuras.", false, function(v) SetBright(v) end, false, "LIGHT FIX")
+AddRichToggle(pLang, "V1.5 • RENDIMIENTO", "FPS Boost Real", "Quita efectos pesados", "subir FPS reales y restaurar al apagar.", false, function(v) SetFpsBoost(v) end, true, "FPS BOOST")
+AddRichToggle(pLang, "V1.5 • FPS", "Contador FPS en Vivo", "Muestra tus FPS actuales", "ver o esconder el contador de FPS.", true, function(v)
 	State.ShowFps = v
 	FpsPill.Visible = KeyAuth.Unlocked and v
 	Notify("FPS", v and "Contador FPS visible" or "Contador FPS oculto", ColOk)
-end, true)
-AddRichToggle(pLang, "PRE • SESIÓN", "antiAfk", "Evita inactividad", "mantener la sesión activa.", State.AntiAfk, function(v) State.AntiAfk = v end)
-AddRichAction(pLang, "PRE • CONEXIÓN", "rejoin", "Reconectar partida", "volver a entrar al servidor.", ColPin, function() pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, lp) end) end)
-AddRichAction(pLang, "PRE • LIMPIEZA", "close", "Apagar y borrar GUI", "restaurar valores y cerrar el script.", ColWarn, function()
-	Notify("KNY_HUB", "GRACIAS POR USAR KNY_HUB", PinkTheme.Accent)
+end, true, "LIVE FPS")
+AddRichToggle(pLang, "V1.5 • SESIÓN", "antiAfk", "Evita inactividad", "mantener la sesión activa.", State.AntiAfk, function(v) State.AntiAfk = v end, false, "AFK GUARD")
+AddRichAction(pLang, "V1.5 • CONEXIÓN", "rejoin", "Reconectar partida", "volver a entrar al servidor.", ColPin, function() pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, lp) end) end)
+AddRichAction(pLang, "V1.5 • LIMPIEZA", "close", "Apagar y borrar GUI", "restaurar valores y cerrar el script.", ColWarn, function()
+	Notify("KNY_HUB V1.5", "GRACIAS POR USAR KNY_HUB V1.5", PinkTheme.Accent)
 	ExitPrompt.Visible = true
 end)
 
@@ -2026,21 +2300,21 @@ AddGoldCreditCard(pCrd, "testersLbl", "testersSub", false, function()
 	Notify("TESTERS DE ÉLITE", CurLang.testersLbl, PinkTheme.GoldMain)
 end)
 
-AddRichAction(pCrd, "PRE • DISCORD", "discordBtn", DISCORD_URL, "copiar el servidor oficial de Discord.", TxtSharp, CopyDiscord, false, PinkTheme.DiscordBlue)
+AddRichAction(pCrd, "V1.5 • DISCORD", "discordBtn", DISCORD_URL, "copiar el servidor oficial de Discord.", TxtSharp, CopyDiscord, false, PinkTheme.DiscordBlue)
 
 BtnYes.MouseButton1Click:Connect(function()
 	PlaySfx(SndOk)
 	ConfirmBox.Visible = false
 	LangWin.Visible = false
 	ApplyLanguage(PendingLang)
-	Notify("KNY_HUB", "Idioma: " .. PendingLang.name, ColOk)
+	Notify("KNY_HUB V1.5", "Idioma: " .. PendingLang.name, ColOk)
 end)
 
 BtnNo.MouseButton1Click:Connect(function()
 	PlaySfx(SndTap)
 	ConfirmBox.Visible = false
 	ApplyLanguage(Languages[1])
-	Notify("KNY_HUB", "Se mantiene en Español", ColPin)
+	Notify("KNY_HUB V1.5", "Se mantiene en Español", ColPin)
 end)
 
 LangClose.MouseButton1Click:Connect(function()
@@ -2060,9 +2334,9 @@ local function ActivateHubSession(expTs, isRestored)
 	ApplyStats()
 	local rem = math.max(0, expTs - os.time())
 	if isRestored then
-		Notify("KNY_HUB", "Key activa • Quedan " .. FormatHMS(rem), ColOk)
+		Notify("KNY_HUB V1.5", "Key activa • Quedan " .. FormatHMS(rem), ColOk)
 	else
-		Notify("KNY_HUB", "Key quemada y guardada por 3h (" .. FormatHMS(rem) .. ")", ColOk)
+		Notify("KNY_HUB V1.5", "Key quemada y guardada por 3h (" .. FormatHMS(rem) .. ")", ColOk)
 	end
 end
 
@@ -2178,7 +2452,7 @@ end)
 CloseBtn.MouseButton1Click:Connect(function()
 	PlaySfx(SndPing)
 	if not KeyAuth.Unlocked then return end
-	Notify("KNY_HUB", "GRACIAS POR USAR KNY_HUB", PinkTheme.Accent)
+	Notify("KNY_HUB V1.5", "GRACIAS POR USAR KNY_HUB V1.5", PinkTheme.Accent)
 	ExitPrompt.Visible = true
 end)
 
@@ -2209,7 +2483,7 @@ end)
 ExitNoBtn.MouseButton1Click:Connect(function()
 	PlaySfx(SndOk)
 	ExitPrompt.Visible = false
-	Notify("KNY_HUB", "Script abierto • Seguimos activos", ColOk)
+	Notify("KNY_HUB V1.5", "Script abierto • Seguimos activos", ColOk)
 end)
 
 MinBtn.MouseButton1Click:Connect(function()
@@ -2245,14 +2519,20 @@ end)
 UserInputService.InputBegan:Connect(function(inp, gp)
 	if gp then return end
 	if State.ClickTp and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
+		if not CanRunSafeAction(0.65) then return end
 		local r = Root()
 		if r and Camera then
 			local ray = Camera:ViewportPointToRay(inp.Position.X, inp.Position.Y)
-			local hit = Workspace:Raycast(ray.Origin, ray.Direction * 500)
+			local hit = Workspace:Raycast(ray.Origin, ray.Direction * 240)
 			if hit then
+				local dist = (hit.Position - r.Position).Magnitude
+				if State.AntiBanStrict and dist > 110 then
+					Notify("ANTI-BAN", "Click TP limitado a 110 studs en modo seguro", ColWarn, true)
+					return
+				end
 				r.AssemblyLinearVelocity = Vector3.zero
 				r.CFrame = CFrame.new(hit.Position + Vector3.new(0, 3, 0))
-				Notify("TP CLICK", "Movido al punto seleccionado", ColOk)
+				Notify("TP CLICK", "Movido al punto seleccionado (" .. math.floor(dist) .. " studs)", ColOk)
 			end
 		end
 	end
@@ -2298,7 +2578,8 @@ task.spawn(function()
 				ExpireKeySession()
 			else
 				local fmt = FormatHMS(rem)
-				WinSub.Text = "Key: " .. fmt .. " • " .. CurLang.code
+				local tagMode = State.DuelMode and "DUELOS" or "ANTI-BAN"
+				WinSub.Text = "Key: " .. fmt .. " • " .. CurLang.code .. " • " .. tagMode
 				KeyTimerBtn.Text = "Tiempo restante: " .. fmt
 			end
 		end
@@ -2317,12 +2598,16 @@ task.spawn(function()
 					vim:SendMouseButtonEvent(center.X, center.Y, 0, false, game, 1)
 				end
 			end)
-			task.wait(0.14)
+			task.wait(State.AntiBanStrict and 0.22 or 0.14)
 		else
 			task.wait(0.25)
 		end
 	end
 end)
+
+local bannerElapsed = 0
+local bannerDuration = 5.0
+local bannerDone = false
 
 local loadElapsed = 0
 local loadDuration = 15.0
@@ -2350,7 +2635,7 @@ RunService.RenderStepped:Connect(function(dt)
 	for i = #ActiveRosePetals, 1, -1 do
 		local pFrame = ActiveRosePetals[i]
 		if pFrame and pFrame.Parent then
-			pFrame.Rotation = (pFrame.Rotation + dt * 95) % 360
+			pFrame.Rotation = (pFrame.Rotation + dt * 110) % 360
 		else
 			table.remove(ActiveRosePetals, i)
 		end
@@ -2370,21 +2655,38 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
+	-- Paso 1: Pantalla ACTUALIZACION V1.5 durante 5 segundos
+	if not bannerDone and UpdateBanner and UpdateBanner.Parent then
+		bannerElapsed += dt
+		local bp = math.clamp(bannerElapsed / bannerDuration, 0, 1)
+		local bRem = math.max(0, bannerDuration - bannerElapsed)
+		UpdBarFill.Size = UDim2.new(bp, 0, 1, 0)
+		UpdCount.Text = string.format("ACTUALIZACION V1.5 • Cargando menú en %.1fs", bRem)
+
+		if bp >= 1 then
+			bannerDone = true
+			UpdateBanner:Destroy()
+			LoadScreen.Visible = true
+		end
+		return
+	end
+
+	-- Paso 2: Pantalla de carga principal
 	if not loadDone and LoadScreen and LoadScreen.Parent then
-		LoadOrbit.Rotation = (LoadOrbit.Rotation + dt * 200) % 360
+		LoadOrbit.Rotation = (LoadOrbit.Rotation + dt * 210) % 360
 		local pulse = 1 + math.sin(animT * 3.5) * 0.04
 		LoadBadge.Size = UDim2.new(0.78 * pulse, 0, 0.78 * pulse, 0)
 		LoadBadge.Position = UDim2.new((1 - 0.78 * pulse) * 0.5, 0, (1 - 0.78 * pulse) * 0.5, 0)
 
-		pLoad1.Rotation = (pLoad1.Rotation + dt * 28) % 360
-		pLoad2.Rotation = (pLoad2.Rotation - dt * 24) % 360
-		pLoad3.Rotation = (pLoad3.Rotation + dt * 22) % 360
-		pLoad4.Rotation = (pLoad4.Rotation - dt * 26) % 360
+		pLoad1.Rotation = (pLoad1.Rotation + dt * 32) % 360
+		pLoad2.Rotation = (pLoad2.Rotation - dt * 28) % 360
+		pLoad3.Rotation = (pLoad3.Rotation + dt * 26) % 360
+		pLoad4.Rotation = (pLoad4.Rotation - dt * 30) % 360
 
-		rLoad1.Position = UDim2.new(0.14, -49, 0.24 + math.sin(animT * 2.2) * 0.025, -49)
-		rLoad2.Position = UDim2.new(0.86, -57, 0.26 + math.cos(animT * 2.2) * 0.025, -57)
-		rLoad3.Position = UDim2.new(0.18, -53, 0.78 + math.cos(animT * 2.0) * 0.025, -53)
-		rLoad4.Position = UDim2.new(0.84, -47, 0.76 + math.sin(animT * 2.0) * 0.025, -47)
+		rLoad1.Position = UDim2.new(0.14, -51, 0.24 + math.sin(animT * 2.2) * 0.025, -51)
+		rLoad2.Position = UDim2.new(0.86, -59, 0.26 + math.cos(animT * 2.2) * 0.025, -59)
+		rLoad3.Position = UDim2.new(0.18, -55, 0.78 + math.cos(animT * 2.0) * 0.025, -55)
+		rLoad4.Position = UDim2.new(0.84, -49, 0.76 + math.sin(animT * 2.0) * 0.025, -49)
 
 		loadElapsed += dt
 		local p = math.clamp(loadElapsed / loadDuration, 0, 1)
@@ -2395,11 +2697,11 @@ RunService.RenderStepped:Connect(function(dt)
 		LTime.Text = string.format("Tiempo restante: %.1fs", rem)
 
 		if p < 0.35 then
-			LStatus.Text = "Abriendo jardín de rosas KNY_HUB..."
+			LStatus.Text = "Cargando rosas V1.5 y nuevo tema rosa..."
 		elseif p < 0.7 then
-			LStatus.Text = "Verificando llave de 3 horas y 14 idiomas..."
+			LStatus.Text = "Activando escudo anti-ban y modo duelos..."
 		else
-			LStatus.Text = "Preparando acceso KNY_HUB..."
+			LStatus.Text = "Preparando KNY_HUB V1.5..."
 		end
 
 		if p >= 1 then
@@ -2411,19 +2713,19 @@ RunService.RenderStepped:Connect(function(dt)
 				ActivateHubSession(savedExp, true)
 			else
 				KeyPanel.Visible = true
-				Notify("KNY_HUB", "100 toques en <45s + PIN: " .. KeyAuth.PinCode, ColPin)
+				Notify("KNY_HUB V1.5", "100 toques en <45s + PIN: " .. KeyAuth.PinCode, ColPin)
 			end
 		end
 	end
 
 	if not KeyAuth.Unlocked then return end
-	MenuOrbit.Rotation = (MenuOrbit.Rotation + dt * 140) % 360
-	fRoseLeft.Rotation = (fRoseLeft.Rotation + dt * 45) % 360
-	fRoseRight.Rotation = (fRoseRight.Rotation - dt * 45) % 360
-	FloatMain.Size = UDim2.new(0, 138, 0, 44)
+	MenuOrbit.Rotation = (MenuOrbit.Rotation + dt * 150) % 360
+	fRoseLeft.Rotation = (fRoseLeft.Rotation + dt * 55) % 360
+	fRoseRight.Rotation = (fRoseRight.Rotation - dt * 55) % 360
+	FloatMain.Size = UDim2.new(0, 144, 0, 46)
 	local sPulse = 1 + math.sin(animT * 3.2) * 0.03
 	FloatMain.TextSize = 11.5 * sPulse
-	FloatStroke.Transparency = 0.1 + (math.sin(animT * 4) + 1) * 0.12
+	FloatStroke.Transparency = 0.08 + (math.sin(animT * 4) + 1) * 0.12
 
 	if FovCircle.Visible then
 		if State.FovRgb then
@@ -2437,9 +2739,9 @@ RunService.RenderStepped:Connect(function(dt)
 	local r = Root()
 
 	if h and not State.Fly then
-		h.WalkSpeed = State.Speed
+		h.WalkSpeed = SafeClampVal("speed", State.Speed)
 		h.UseJumpPower = true
-		h.JumpPower = State.Jump
+		h.JumpPower = SafeClampVal("jump", State.Jump)
 		if State.Bhop and h.MoveDirection.Magnitude > 0.1 and h.FloorMaterial ~= Enum.Material.Air then
 			h:ChangeState(Enum.HumanoidStateType.Jumping)
 		end
@@ -2448,7 +2750,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if State.Spin and r then
 		local pos = r.Position
 		local _, yRot, _ = r.CFrame:ToEulerAnglesYXZ()
-		local nextY = yRot + math.rad(State.SpinSpeed * 22 * dt)
+		local nextY = yRot + math.rad(SafeClampVal("spin", State.SpinSpeed) * 20 * dt)
 		r.CFrame = CFrame.new(pos) * CFrame.Angles(0, nextY, 0)
 	end
 
@@ -2468,7 +2770,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local f = dir:Dot(Vector3.new(look.X, 0, look.Z).Unit)
 			local rt = dir:Dot(Vector3.new(right.X, 0, right.Z).Unit)
 			local flyDir = look * f + right * rt
-			if flyDir.Magnitude > 0.01 then vel = flyDir.Unit * State.FlySpeed end
+			if flyDir.Magnitude > 0.01 then vel = flyDir.Unit * SafeClampVal("fly", State.FlySpeed) end
 		end
 		r.AssemblyLinearVelocity = vel
 		r.CFrame = CFrame.lookAt(r.Position, r.Position + look)
@@ -2478,7 +2780,8 @@ RunService.RenderStepped:Connect(function(dt)
 		local target = GetAimTarget()
 		if target then
 			local goal = CFrame.lookAt(Camera.CFrame.Position, target.Position)
-			Camera.CFrame = Camera.CFrame:Lerp(goal, math.clamp(dt * (State.AimSmooth * 0.55), 0.04, 0.75))
+			Camera.CFrame = Camera.CFrame:Lerp(goal, math.clamp(dt * (State.AimSmooth * 0.52), 0.04, 0.72))
 		end
 	end
 end)
+ 
