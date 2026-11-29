@@ -85,94 +85,6 @@ local function Stroke(obj, col, th, tr)
 	return s
 end
 
--- Sonidos y transiciones V1.5
-local SfxFolder = Instance.new("Folder")
-SfxFolder.Name = SCRIPT_TAG .. "_SFX"
-SfxFolder.Parent = playerGui
-
-local function MakeSfx(name, id, vol)
-	local s = Instance.new("Sound")
-	s.Name = name
-	s.SoundId = id
-	s.Volume = vol or 0.35
-	s.Parent = SfxFolder
-	return s
-end
-
-local SndTap   = MakeSfx("Tap", "rbxassetid://6895079853", 0.32)
-local SndPing  = MakeSfx("Ping", "rbxassetid://4590657391", 0.38)
-local SndOk    = MakeSfx("Ok", "rbxassetid://6026984224", 0.45)
-local SndErr   = MakeSfx("Err", "rbxassetid://9066167010", 0.35)
-local SndOpen  = MakeSfx("Open", "rbxassetid://5148692358", 0.38)
-local SndClose = MakeSfx("Close", "rbxassetid://5148692074", 0.36)
-
-local function PlaySfx(s, pitch)
-	if not s then return end
-	pcall(function()
-		s.PlaybackSpeed = pitch or 1
-		s.TimePosition = 0
-		s:Play()
-	end)
-end
-
-local function AnimButtonTap(btn, flashCol, pitch)
-	if not btn or not btn:IsA("GuiButton") then return end
-	PlaySfx(SndTap, pitch or 1.06)
-	local orig = btn.BackgroundColor3
-	pcall(function()
-		if flashCol then btn.BackgroundColor3 = flashCol end
-		TweenService:Create(btn, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			BackgroundColor3 = orig
-		}):Play()
-	end)
-end
-
-local MenuAnimToken = 0
-
-local function SlideOpenFrame(frame, targetPos, duration)
-	if not frame then return end
-	MenuAnimToken += 1
-	local token = MenuAnimToken
-	PlaySfx(SndOpen, 1.04)
-	frame.Position = UDim2.new(targetPos.X.Scale, targetPos.X.Offset, targetPos.Y.Scale + 0.04, targetPos.Y.Offset + 14)
-	frame.Visible = true
-	local tw = TweenService:Create(frame, TweenInfo.new(duration or 0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-		Position = targetPos
-	})
-	tw:Play()
-	tw.Completed:Connect(function()
-		if token == MenuAnimToken and frame and frame.Parent then
-			frame.Position = targetPos
-		end
-	end)
-end
-
-local function SlideCloseFrame(frame, targetPos, duration, afterFn)
-	if not frame then
-		if afterFn then afterFn() end
-		return
-	end
-	if not frame.Visible then
-		if afterFn then afterFn() end
-		return
-	end
-	MenuAnimToken += 1
-	local token = MenuAnimToken
-	PlaySfx(SndClose, 0.96)
-	local curPos = frame.Position
-	local tw = TweenService:Create(frame, TweenInfo.new(duration or 0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-		Position = UDim2.new(curPos.X.Scale, curPos.X.Offset, curPos.Y.Scale + 0.03, curPos.Y.Offset + 12)
-	})
-	tw:Play()
-	tw.Completed:Connect(function()
-		if token == MenuAnimToken and frame and frame.Parent then
-			frame.Visible = false
-			frame.Position = targetPos or curPos
-		end
-		if afterFn then afterFn() end
-	end)
-end
-
 -- Rosas V1.5 super mejoradas: 8 pétalos dobles, brillo central y centro perla/rosa
 local function BuildRoseFlower(parent, sizePx, xScale, yScale, zBase, trans, cDeep, cPetal, cMain, cCore)
 	local rose = Instance.new("Frame")
@@ -373,6 +285,29 @@ local function OnLangChange(fn) table.insert(LangCallbacks, fn) end
 local function ApplyLanguage(lang)
 	CurLang = lang
 	for _, fn in ipairs(LangCallbacks) do pcall(fn, lang) end
+end
+
+local SfxFolder = Instance.new("Folder")
+SfxFolder.Name = SCRIPT_TAG .. "_SFX"
+SfxFolder.Parent = playerGui
+
+local function MakeSfx(name, id, vol)
+	local s = Instance.new("Sound")
+	s.Name = name
+	s.SoundId = id
+	s.Volume = vol or 0.35
+	s.Parent = SfxFolder
+	return s
+end
+
+local SndTap  = MakeSfx("Tap", "rbxassetid://6895079853", 0.32)
+local SndPing = MakeSfx("Ping", "rbxassetid://4590657391", 0.38)
+local SndOk   = MakeSfx("Ok", "rbxassetid://6026984224", 0.45)
+local SndErr  = MakeSfx("Err", "rbxassetid://9066167010", 0.35)
+
+local function PlaySfx(s)
+	if not s then return end
+	pcall(function() s.TimePosition = 0 s:Play() end)
 end
 
 local ScreenGui = Instance.new("ScreenGui")
@@ -577,7 +512,7 @@ UpdTag.BackgroundTransparency = 1
 UpdTag.Font = Enum.Font.GothamBlack
 UpdTag.TextSize = 10
 UpdTag.TextColor3 = PinkTheme.Accent
-UpdTag.Text = "KNY_HUB • NUEVA VERSIÓN ROSA + BYPASS & SFX"
+UpdTag.Text = "KNY_HUB • NUEVA VERSIÓN ROSA + ANTI-BAN DUELOS"
 UpdTag.ZIndex = 138
 UpdTag.Parent = UpdCard
 
@@ -600,7 +535,7 @@ UpdSub.Font = Enum.Font.GothamBold
 UpdSub.TextSize = 10
 UpdSub.TextColor3 = TxtRead
 UpdSub.TextWrapped = true
-UpdSub.Text = "Nuevo tema rosa completo, bypass super/medio seguro, sonidos, transiciones y duelos."
+UpdSub.Text = "Nuevo tema rosa completo, rosas mejoradas, seguridad en duelos y notificaciones remodeladas."
 UpdSub.ZIndex = 138
 UpdSub.Parent = UpdCard
 
@@ -691,7 +626,7 @@ LPre.Font = Enum.Font.GothamBold
 LPre.TextSize = 9
 LPre.TextColor3 = PinkTheme.Accent
 LPre.TextXAlignment = Enum.TextXAlignment.Left
-LPre.Text = "KNY_HUB V1.5 • ROSAS MEJORADAS & BYPASS"
+LPre.Text = "KNY_HUB V1.5 • ROSAS MEJORADAS & SEGURIDAD"
 LPre.ZIndex = 126
 LPre.Parent = LoadBox
 
@@ -820,10 +755,9 @@ local function GenerateOneTimeKey()
 end
 GenerateOneTimeKey()
 
-local KeyPanelPos = UDim2.new(0.5, -182, 0.5, -141)
 local KeyPanel = Instance.new("Frame")
 KeyPanel.Size = UDim2.new(0, 364, 0, 282)
-KeyPanel.Position = KeyPanelPos
+KeyPanel.Position = UDim2.new(0.5, -182, 0.5, -141)
 KeyPanel.BackgroundColor3 = PinkTheme.Panel
 KeyPanel.Visible = false
 KeyPanel.Active = true
@@ -937,10 +871,9 @@ KFoot.Text = "Al validar, tu Key queda activa por 3 horas aunque salgas o reejec
 KFoot.ZIndex = 41
 KFoot.Parent = KeyPanel
 
-local LangWinPos = UDim2.new(0.5, -178, 0.5, -155)
 local LangWin = Instance.new("Frame")
 LangWin.Size = UDim2.new(0, 356, 0, 310)
-LangWin.Position = LangWinPos
+LangWin.Position = UDim2.new(0.5, -178, 0.5, -155)
 LangWin.BackgroundColor3 = PinkTheme.Panel
 LangWin.Visible = false
 LangWin.Active = true
@@ -997,10 +930,9 @@ LangGrid.CellSize = UDim2.new(0.48, 0, 0, 32)
 LangGrid.CellPadding = UDim2.new(0.03, 0, 0, 6)
 LangGrid.Parent = LangScroll
 
-local ConfirmBoxPos = UDim2.new(0.5, -155, 0.5, -76)
 local ConfirmBox = Instance.new("Frame")
 ConfirmBox.Size = UDim2.new(0, 310, 0, 152)
-ConfirmBox.Position = ConfirmBoxPos
+ConfirmBox.Position = UDim2.new(0.5, -155, 0.5, -76)
 ConfirmBox.BackgroundColor3 = PinkTheme.Bg
 ConfirmBox.Visible = false
 ConfirmBox.ZIndex = 80
@@ -1060,7 +992,7 @@ local PendingLang = Languages[1]
 local function AskLangConfirm(lang)
 	PendingLang = lang
 	ConfirmDesc.Text = "¿Cambiar todo el idioma del script a " .. lang.name .. "?"
-	SlideOpenFrame(ConfirmBox, ConfirmBoxPos, 0.2)
+	ConfirmBox.Visible = true
 end
 
 for _, lg in ipairs(Languages) do
@@ -1075,15 +1007,14 @@ for _, lg in ipairs(Languages) do
 	Round(b, 8)
 	Stroke(b, PinkTheme.Card2, 1, 0)
 	b.MouseButton1Click:Connect(function()
-		AnimButtonTap(b, PinkTheme.Main, 1.08)
+		PlaySfx(SndTap)
 		AskLangConfirm(lg)
 	end)
 end
 
-local ExitPromptPos = UDim2.new(0.5, -172, 0.5, -93)
 local ExitPrompt = Instance.new("Frame")
 ExitPrompt.Size = UDim2.new(0, 344, 0, 186)
-ExitPrompt.Position = ExitPromptPos
+ExitPrompt.Position = UDim2.new(0.5, -172, 0.5, -93)
 ExitPrompt.BackgroundColor3 = PinkTheme.Bg
 ExitPrompt.ClipsDescendants = true
 ExitPrompt.Visible = false
@@ -1210,10 +1141,9 @@ FloatAim.Parent = ScreenGui
 Round(FloatAim, 10)
 Stroke(FloatAim, PinkTheme.Accent, 1.5, 0)
 
-local WinPos = UDim2.new(0.5, -212, 0.5, -177)
 local Win = Instance.new("Frame")
 Win.Size = UDim2.new(0, 424, 0, 354)
-Win.Position = WinPos
+Win.Position = UDim2.new(0.5, -212, 0.5, -177)
 Win.BackgroundColor3 = PinkTheme.Panel
 Win.ClipsDescendants = true
 Win.Visible = false
@@ -1295,7 +1225,7 @@ WinSub.TextSize = 9
 WinSub.TextColor3 = ColPin
 WinSub.TextXAlignment = Enum.TextXAlignment.Left
 WinSub.TextTruncate = Enum.TextTruncate.AtEnd
-WinSub.Text = "Key: 03:00:00 • ES • BYPASS SUPER"
+WinSub.Text = "Key: 03:00:00 • ES • ANTI-BAN ON"
 WinSub.ZIndex = 23
 WinSub.Parent = Top
 
@@ -1397,24 +1327,12 @@ local function MakePage(name)
 end
 
 local function OpenTab(name)
-	PlaySfx(SndTap, 1.08)
-	for k, p in pairs(Pages) do
-		if k == name then
-			p.Position = UDim2.new(0, 8, 0, 125)
-			p.Visible = true
-			TweenService:Create(p, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0, 8, 0, 118)
-			}):Play()
-		else
-			p.Visible = false
-		end
-	end
+	PlaySfx(SndTap)
+	for k, p in pairs(Pages) do p.Visible = (k == name) end
 	for k, b in pairs(TabBtns) do
 		local act = (k == name)
-		TweenService:Create(b, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
-			BackgroundColor3 = act and PinkTheme.Main or PinkTheme.Card,
-			TextColor3 = act and TxtSharp or TxtRead
-		}):Play()
+		b.BackgroundColor3 = act and PinkTheme.Main or PinkTheme.Card
+		b.TextColor3 = act and TxtSharp or TxtRead
 	end
 end
 
@@ -1439,9 +1357,9 @@ local function AddTab(idKey, langKey, ord)
 	return MakePage(idKey)
 end
 
--- Bypass seleccionable ("SUPER" o "MEDIO") + duelos
+-- Seguridad centralizada para duelos y anti-ban
 local State = {
-	BypassLevel = "SUPER", -- "SUPER" (más estricto) o "MEDIO" (más margen)
+	AntiBanStrict = true,
 	DuelMode = false,
 	Speed = 24,
 	Jump = 56,
@@ -1474,65 +1392,28 @@ local State = {
 	LastAction = 0
 }
 
-local function BypassMaxSpeed()
-	if State.BypassLevel == "SUPER" then
-		return State.DuelMode and 28 or 34
-	else
-		return State.DuelMode and 38 or 48
-	end
-end
-
-local function BypassMaxJump()
-	if State.BypassLevel == "SUPER" then
-		return State.DuelMode and 64 or 74
-	else
-		return State.DuelMode and 82 or 98
-	end
-end
-
-local function BypassMaxFly()
-	if State.BypassLevel == "SUPER" then
-		return State.DuelMode and 48 or 64
-	else
-		return State.DuelMode and 72 or 92
-	end
-end
-
-local function BypassMaxSpin()
-	return State.BypassLevel == "SUPER" and 16 or 26
-end
-
-local function BypassMaxFov()
-	return State.BypassLevel == "SUPER" and 155 or 195
-end
-
-local function BypassMaxHitbox()
-	return State.BypassLevel == "SUPER" and 7 or 10
-end
-
-local function BypassMaxTpDist()
-	return State.BypassLevel == "SUPER" and 100 or 165
-end
-
-local function BypassCooldown(baseSec)
-	return State.BypassLevel == "SUPER" and (baseSec * 1.25) or (baseSec * 0.75)
-end
-
 local function SafeClampVal(kind, val)
-	if kind == "speed" then return math.clamp(val, 16, BypassMaxSpeed()) end
-	if kind == "jump" then return math.clamp(val, 50, BypassMaxJump()) end
-	if kind == "fly" then return math.clamp(val, 25, BypassMaxFly()) end
-	if kind == "spin" then return math.clamp(val, 4, BypassMaxSpin()) end
-	if kind == "fov" then return math.clamp(val, 50, BypassMaxFov()) end
-	if kind == "hitbox" then return math.clamp(val, 4, BypassMaxHitbox()) end
+	if not State.AntiBanStrict then
+		if kind == "speed" then return math.clamp(val, 16, 140) end
+		if kind == "jump" then return math.clamp(val, 50, 240) end
+		if kind == "fly" then return math.clamp(val, 25, 220) end
+		if kind == "spin" then return math.clamp(val, 4, 45) end
+		if kind == "fov" then return math.clamp(val, 50, 260) end
+		if kind == "hitbox" then return math.clamp(val, 4, 18) end
+	end
+	if kind == "speed" then return math.clamp(val, 16, State.DuelMode and 30 or 38) end
+	if kind == "jump" then return math.clamp(val, 50, State.DuelMode and 68 or 80) end
+	if kind == "fly" then return math.clamp(val, 25, State.DuelMode and 55 or 72) end
+	if kind == "spin" then return math.clamp(val, 4, 18) end
+	if kind == "fov" then return math.clamp(val, 50, 165) end
+	if kind == "hitbox" then return math.clamp(val, 4, 8) end
 	return val
 end
 
 local function CanRunSafeAction(cooldownSec)
 	local now = os.clock()
-	local cd = BypassCooldown(cooldownSec or 0.35)
-	if now - State.LastAction < cd then
-		Notify("BYPASS " .. State.BypassLevel, "Espera un instante para evitar picos", ColWarn, true)
+	if now - State.LastAction < (cooldownSec or 0.35) then
+		Notify("ANTI-BAN", "Espera un instante para evitar picos en duelos", ColWarn, true)
 		return false
 	end
 	State.LastAction = now
@@ -1630,15 +1511,13 @@ local function AddRichToggle(page, preSub, titleKeyOrFixed, sub, infoTxt, def, c
 
 	local function paint()
 		sw.Text = st and "ON" or "OFF"
-		TweenService:Create(sw, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
-			BackgroundColor3 = st and ColOk or PinkTheme.Card2,
-			TextColor3 = st and PinkTheme.Bg or TxtSharp
-		}):Play()
+		sw.BackgroundColor3 = st and ColOk or PinkTheme.Card2
+		sw.TextColor3 = st and PinkTheme.Bg or TxtSharp
 	end
 	paint()
 
 	sw.MouseButton1Click:Connect(function()
-		PlaySfx(SndTap, st and 0.95 or 1.12)
+		PlaySfx(SndTap)
 		st = not st
 		paint()
 		if cb then cb(st) end
@@ -1750,17 +1629,17 @@ local function AddRichStepper(page, preSub, titleKeyOrFixed, sub, infoTxt, def, 
 	if not isFixedText then OnLangChange(sync) end
 
 	minus.MouseButton1Click:Connect(function()
-		AnimButtonTap(minus, PinkTheme.Main, 0.94)
+		PlaySfx(SndTap)
 		val = math.clamp(val - step, minV, maxV)
 		sync()
 	end)
 
 	plus.MouseButton1Click:Connect(function()
-		AnimButtonTap(plus, PinkTheme.Main, 1.12)
+		PlaySfx(SndTap)
 		local nextV = math.clamp(val + step, minV, maxV)
 		local capped = clampKind and SafeClampVal(clampKind, nextV) or nextV
 		if clampKind and nextV > capped then
-			Notify("BYPASS " .. State.BypassLevel, "Tope seguro (" .. capped .. ") en modo " .. State.BypassLevel, ColPin)
+			Notify("LÍMITE ANTI-BAN", "Tope seguro activo (" .. capped .. ") para evitar baneo", ColPin)
 		end
 		val = capped
 		sync()
@@ -1821,7 +1700,7 @@ local function AddRichAction(page, preSub, titleKeyOrFixed, sub, infoTxt, col, c
 	lUse.Parent = box
 
 	btn.MouseButton1Click:Connect(function()
-		AnimButtonTap(btn, PinkTheme.Hot, 1.06)
+		PlaySfx(SndTap)
 		if cb then cb() end
 	end)
 
@@ -1916,7 +1795,7 @@ local function AddGoldCreditCard(page, roleKey, subKey, isMainCreator, onTap)
 	hit.ZIndex = 25
 	hit.Parent = card
 	hit.MouseButton1Click:Connect(function()
-		PlaySfx(SndOk, 1.05)
+		PlaySfx(SndOk)
 		if onTap then onTap() end
 	end)
 end
@@ -1969,7 +1848,7 @@ local function CopyDiscord()
 end
 
 DiscordTopBtn.MouseButton1Click:Connect(function()
-	AnimButtonTap(DiscordTopBtn, PinkTheme.DiscordBlue2, 1.08)
+	PlaySfx(SndPing)
 	CopyDiscord()
 end)
 
@@ -2165,7 +2044,7 @@ local function GetAimTarget()
 	if not r or not Camera then return nil end
 	local best, bestScore = nil, math.huge
 	local mid = Vector2.new(Camera.ViewportSize.X * 0.5, Camera.ViewportSize.Y * 0.5)
-	local maxRng = State.BypassLevel == "SUPER" and math.min(State.AimRange, 250) or math.min(State.AimRange, 420)
+	local maxRng = State.AntiBanStrict and math.min(State.AimRange, 260) or State.AimRange
 
 	for _, plr in ipairs(Players:GetPlayers()) do
 		if plr ~= lp and plr.Character then
@@ -2194,9 +2073,8 @@ end
 
 local function TriggerDuelDash()
 	local now = os.clock()
-	local dashCd = BypassCooldown(1.1)
-	if now - State.LastDash < dashCd then
-		Notify("DASH DUELO", "Enfriamiento bypass activo (" .. string.format("%.1fs", dashCd) .. ")", ColPin)
+	if now - State.LastDash < 1.2 then
+		Notify("DASH DUELO", "Enfriamiento anti-ban activo (1.2s)", ColPin)
 		return
 	end
 	local r = Root()
@@ -2204,7 +2082,7 @@ local function TriggerDuelDash()
 	if not r or not h then return end
 	State.LastDash = now
 	local dir = h.MoveDirection.Magnitude > 0.1 and h.MoveDirection.Unit or (Camera and Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z).Unit) or r.CFrame.LookVector
-	local dist = State.BypassLevel == "SUPER" and 10 or 16
+	local dist = State.AntiBanStrict and 10 or 16
 	local ray = Workspace:Raycast(r.Position, dir * (dist + 2))
 	local safeDist = ray and math.max(0, (ray.Position - r.Position).Magnitude - 2.5) or dist
 	r.CFrame = r.CFrame + (dir * safeDist)
@@ -2230,33 +2108,16 @@ AddRichAction(
 	PinkTheme.DiscordBlue
 )
 
-local BypassModeBtn = AddRichAction(
-	pMove,
-	"V1.5 • BYPASS",
-	"Bypass Actual: SUPER SEGURO",
-	"Toca para alternar SUPER / MEDIO",
-	"elegir entre bypass super seguro o medio seguro.",
-	ColOk,
-	function()
-		if State.BypassLevel == "SUPER" then
-			State.BypassLevel = "MEDIO"
-			BypassModeBtn.Text = "Bypass Actual: MEDIO SEGURO"
-			BypassModeBtn.TextColor3 = ColPin
-		else
-			State.BypassLevel = "SUPER"
-			BypassModeBtn.Text = "Bypass Actual: SUPER SEGURO"
-			BypassModeBtn.TextColor3 = ColOk
-		end
-		ApplyStats()
-		UpdateFovVisual()
-		if State.HitboxExp then UpdateHitboxes() end
-		Notify("BYPASS", "Modo cambiado a " .. State.BypassLevel .. " SEGURO", ColOk)
-	end,
-	true
-)
+AddRichToggle(pMove, "V1.5 • SEGURIDAD", "Escudo Anti-Ban Estricto", "Limita valores bruscos", "proteger tu cuenta en partidas y duelos.", true, function(v)
+	State.AntiBanStrict = v
+	ApplyStats()
+	UpdateFovVisual()
+	if State.HitboxExp then UpdateHitboxes() end
+	Notify("ANTI-BAN", v and "Escudo estricto ON (límites seguros)" or "Escudo flexible (bajo tu riesgo)", v and ColOk or ColWarn)
+end, true, "ANTI-BAN")
 
-AddRichStepper(pMove, "V1.5 • AGILIDAD", "speed", "Desplazamiento seguro", "aumentar velocidad dentro del tope del bypass.", State.Speed, 2, 16, 140, function(v) State.Speed = v ApplyStats() end, false, "speed")
-AddRichStepper(pMove, "V1.5 • IMPULSO", "jump", "Altura controlada", "saltar con tope seguro según el bypass.", State.Jump, 4, 50, 240, function(v) State.Jump = v ApplyStats() end, false, "jump")
+AddRichStepper(pMove, "V1.5 • AGILIDAD", "speed", "Desplazamiento seguro", "aumentar velocidad dentro del tope anti-ban.", State.Speed, 2, 16, 140, function(v) State.Speed = v ApplyStats() end, false, "speed")
+AddRichStepper(pMove, "V1.5 • IMPULSO", "jump", "Altura controlada", "saltar con tope seguro anti-detección.", State.Jump, 4, 50, 240, function(v) State.Jump = v ApplyStats() end, false, "jump")
 AddRichAction(pMove, "V1.5 • MECÁNICA", "Dash Corto Seguro (Duelos)", "Avance rápido con cooldown", "esquivar ataques en duelos sin teletransporte.", PinkTheme.Accent, TriggerDuelDash, true)
 AddRichToggle(pMove, "V1.5 • AIRE", "infJump", "Saltar sin tocar piso", "impulso controlado en el aire.", false, function(v) State.InfJump = v Notify("SALTO INFINITO", v and "Activado" or "Desactivado", ColOk) end, false, "AIR SAFE")
 AddRichToggle(pMove, "V1.5 • RITMO", "Bhop Auto-Salto", "Salta al avanzar", "saltar automáticamente al moverte en duelos.", false, function(v) State.Bhop = v Notify("BHOP", v and "Auto-salto activado" or "Auto-salto desactivado", PinkTheme.Accent) end, true, "DUEL STEP")
@@ -2268,8 +2129,8 @@ AddRichToggle(pMove, "V1.5 • FÍSICA", "noclip", "Cruzar obstáculos", "atrave
 	Notify("NOCLIP", v and "Noclip seguro ON" or "Noclip OFF", PinkTheme.Accent)
 end, false, "CLIP GUARD")
 AddRichToggle(pMove, "V1.5 • VUELO", "fly", "Vuelo controlado", "desplazarte con velocidad segura.", false, function(v)
-	if v and State.DuelMode and State.BypassLevel == "SUPER" then
-		Notify("MODO DUELOS", "Fly bloqueado en Duelos + Bypass SUPER (cambia a MEDIO si lo ocupas)", ColWarn, true)
+	if v and State.DuelMode and State.AntiBanStrict then
+		Notify("MODO DUELOS", "Fly bloqueado en Duelos + Anti-Ban para evitar baneo", ColWarn, true)
 		return
 	end
 	State.Fly = v
@@ -2285,7 +2146,7 @@ AddRichToggle(pMove, "V1.5 • GIRO", "SpinBot", "Giro fluido en duelos", "rotar
 	SetSpinBot(v)
 	Notify("SPINBOT", v and "SpinBot fluido ON" or "SpinBot OFF", PinkTheme.Accent)
 end, true, "SMOOTH ROT")
-AddRichStepper(pMove, "V1.5 • GIRO", "Vel. SpinBot", "Rapidez de rotación", "ajustar rotación con límite del bypass.", State.SpinSpeed, 2, 4, 45, function(v) State.SpinSpeed = v end, true, "spin")
+AddRichStepper(pMove, "V1.5 • GIRO", "Vel. SpinBot", "Rapidez de rotación", "ajustar rotación con límite anti-ban.", State.SpinSpeed, 2, 4, 45, function(v) State.SpinSpeed = v end, true, "spin")
 AddRichStepper(pMove, "V1.5 • CÁMARA", "FOV Cámara", "Campo de visión", "ampliar o reducir vista de cámara.", State.FovCam, 5, 55, 115, function(v) State.FovCam = v if Camera then Camera.FieldOfView = v end end, true)
 
 local syncAimBtn = AddRichToggle(pAim, "V1.5 • PUNTERÍA", "aim", "Seguimiento suave", "enfocar dentro del círculo rosa en duelos.", false, function(v)
@@ -2324,9 +2185,9 @@ AddRichStepper(pAim, "V1.5 • HITBOX", "Tamaño Hitbox", "Escala del objetivo",
 	if State.HitboxExp then UpdateHitboxes() end
 end, true, "hitbox")
 
-AddRichToggle(pTp, "V1.5 • DUELOS", "Modo Duelos Protegido", "Aplica topes de duelo", "reducir riesgo de baneo en combates 1v1 o rondas.", false, function(v)
+AddRichToggle(pTp, "V1.5 • DUELOS", "Modo Duelos Protegido", "Aplica topes anti-ban de duelo", "reducir riesgo de baneo en combates 1v1 o rondas.", false, function(v)
 	State.DuelMode = v
-	if v and State.Fly and State.BypassLevel == "SUPER" then
+	if v and State.Fly and State.AntiBanStrict then
 		State.Fly = false
 		local h = Hum()
 		if h then h.PlatformStand = false end
@@ -2343,13 +2204,12 @@ AddRichToggle(pTp, "V1.5 • TOQUES", "autoClick", "Ritmo seguro con cooldown", 
 	Notify("AUTO CLICK", v and "Auto Click seguro ON" or "Auto Click OFF", ColOk)
 end, false, "RATE SAFE")
 AddRichAction(pTp, "V1.5 • PUNTO", "savePos", "Marca tu lugar", "guardar tu posición actual.", ColPin, function() local r = Root() if r then State.SavedCF = r.CFrame Notify("PUNTO", "Posición guardada", ColPin) end end)
-AddRichAction(pTp, "V1.5 • PUNTO", "goPos", "Vuelve a tu punto", "volver al punto con revisión del bypass.", ColOk, function()
+AddRichAction(pTp, "V1.5 • PUNTO", "goPos", "Vuelve a tu punto", "volver al punto con revisión anti-ban.", ColOk, function()
 	if not CanRunSafeAction(0.75) then return end
 	local r = Root()
-	local maxD = BypassMaxTpDist()
 	if r and State.SavedCF then
-		if (State.SavedCF.Position - r.Position).Magnitude > maxD then
-			Notify("BYPASS " .. State.BypassLevel, "Distancia supera el tope de " .. maxD .. " studs", ColWarn, true)
+		if State.AntiBanStrict and (State.SavedCF.Position - r.Position).Magnitude > 140 then
+			Notify("ANTI-BAN", "Distancia muy larga para Anti-Ban estricto", ColWarn, true)
 			return
 		end
 		r.AssemblyLinearVelocity = Vector3.zero
@@ -2374,10 +2234,9 @@ AddRichAction(pTp, "V1.5 • JUGADOR", "tpNear", "Ir con el más cercano", "move
 			end
 		end
 	end
-	local maxD = BypassMaxTpDist()
 	if nearR then
-		if bestD > maxD then
-			Notify("BYPASS " .. State.BypassLevel, "Objetivo a " .. math.floor(bestD) .. " studs (tope " .. maxD .. ")", ColWarn, true)
+		if State.AntiBanStrict and bestD > 140 then
+			Notify("ANTI-BAN", "Objetivo a " .. math.floor(bestD) .. " studs (fuera de rango seguro)", ColWarn, true)
 			return
 		end
 		myR.AssemblyLinearVelocity = Vector3.zero
@@ -2401,8 +2260,8 @@ AddRichAction(pTp, "V1.5 • INICIO", "TP al Spawn", "Volver al punto inicial", 
 end, true)
 
 AddRichAction(pLang, "V1.5 • INTERFAZ APARTE", "Abrir Selector de 14 Idiomas", "Confirmación ¿Estás seguro?", "elegir entre 14 idiomas y confirmar cambio.", ColPin, function()
+	LangWin.Visible = true
 	ConfirmBox.Visible = false
-	SlideOpenFrame(LangWin, LangWinPos, 0.22)
 end, true)
 AddRichToggle(pLang, "V1.5 • VISIÓN", "esp", "Resaltado visual", "ver jugadores en duelos o partidas.", false, function(v) State.Esp = v RebuildEsp() end, false, "VISUAL ESP")
 AddRichToggle(pLang, "V1.5 • LUZ", "bright", "Iluminación clara", "mejorar visibilidad en zonas oscuras.", false, function(v) SetBright(v) end, false, "LIGHT FIX")
@@ -2416,7 +2275,7 @@ AddRichToggle(pLang, "V1.5 • SESIÓN", "antiAfk", "Evita inactividad", "manten
 AddRichAction(pLang, "V1.5 • CONEXIÓN", "rejoin", "Reconectar partida", "volver a entrar al servidor.", ColPin, function() pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, lp) end) end)
 AddRichAction(pLang, "V1.5 • LIMPIEZA", "close", "Apagar y borrar GUI", "restaurar valores y cerrar el script.", ColWarn, function()
 	Notify("KNY_HUB V1.5", "GRACIAS POR USAR KNY_HUB V1.5", PinkTheme.Accent)
-	SlideOpenFrame(ExitPrompt, ExitPromptPos, 0.2)
+	ExitPrompt.Visible = true
 end)
 
 local KeyTimerBtn = AddRichAction(
@@ -2444,40 +2303,35 @@ end)
 AddRichAction(pCrd, "V1.5 • DISCORD", "discordBtn", DISCORD_URL, "copiar el servidor oficial de Discord.", TxtSharp, CopyDiscord, false, PinkTheme.DiscordBlue)
 
 BtnYes.MouseButton1Click:Connect(function()
-	AnimButtonTap(BtnYes, PinkTheme.RoseSoft, 1.1)
-	PlaySfx(SndOk, 1.08)
-	SlideCloseFrame(ConfirmBox, ConfirmBoxPos, 0.16, function()
-		SlideCloseFrame(LangWin, LangWinPos, 0.18, function()
-			ApplyLanguage(PendingLang)
-			Notify("KNY_HUB V1.5", "Idioma: " .. PendingLang.name, ColOk)
-		end)
-	end)
+	PlaySfx(SndOk)
+	ConfirmBox.Visible = false
+	LangWin.Visible = false
+	ApplyLanguage(PendingLang)
+	Notify("KNY_HUB V1.5", "Idioma: " .. PendingLang.name, ColOk)
 end)
 
 BtnNo.MouseButton1Click:Connect(function()
-	AnimButtonTap(BtnNo, PinkTheme.Accent, 0.96)
-	SlideCloseFrame(ConfirmBox, ConfirmBoxPos, 0.16, function()
-		ApplyLanguage(Languages[1])
-		Notify("KNY_HUB V1.5", "Se mantiene en Español", ColPin)
-	end)
+	PlaySfx(SndTap)
+	ConfirmBox.Visible = false
+	ApplyLanguage(Languages[1])
+	Notify("KNY_HUB V1.5", "Se mantiene en Español", ColPin)
 end)
 
 LangClose.MouseButton1Click:Connect(function()
-	AnimButtonTap(LangClose, ColWarn, 0.95)
-	SlideCloseFrame(ConfirmBox, ConfirmBoxPos, 0.14, function()
-		SlideCloseFrame(LangWin, LangWinPos, 0.18)
-	end)
+	PlaySfx(SndTap)
+	ConfirmBox.Visible = false
+	LangWin.Visible = false
 end)
 
 local function ActivateHubSession(expTs, isRestored)
 	KeyAuth.ExpiryTime = expTs
 	KeyAuth.Unlocked = true
 	KeyPanel.Visible = false
+	Win.Visible = true
 	FloatMain.Visible = true
 	FpsPill.Visible = State.ShowFps
 	UpdateFovVisual()
 	ApplyStats()
-	SlideOpenFrame(Win, WinPos, 0.25)
 	local rem = math.max(0, expTs - os.time())
 	if isRestored then
 		Notify("KNY_HUB V1.5", "Key activa • Quedan " .. FormatHMS(rem), ColOk)
@@ -2516,7 +2370,7 @@ local function ExpireKeySession()
 	TapBtn.BackgroundColor3 = PinkTheme.Card2
 	TapBtn.TextColor3 = TxtSharp
 	TapBtn.Text = "TOCAR AQUÍ: 0 / 100  (45.0s)"
-	SlideOpenFrame(KeyPanel, KeyPanelPos, 0.22)
+	KeyPanel.Visible = true
 	Notify("KEY EXPIRADA", "Se cumplieron las 3 horas. Saca una nueva Key.", ColWarn, true)
 end
 
@@ -2526,14 +2380,14 @@ local function TryCompleteKey()
 	if KeyAuth.TapsDone and KeyAuth.Elapsed <= KeyAuth.TimeLimit and pinClean == KeyAuth.PinCode then
 		KeyAuth.AutoDone = true
 		KeyAutoBox.Text = KeyAuth.KeyCode
-		PlaySfx(SndOk, 1.1)
+		PlaySfx(SndOk)
 		Notify("KEY LISTA", "Ya puedes tocar VALIDAR Y QUEMAR KEY (3H)", ColOk)
 	end
 end
 
 TapBtn.MouseButton1Click:Connect(function()
 	if KeyAuth.Unlocked or KeyAuth.TapsDone then return end
-	AnimButtonTap(TapBtn, PinkTheme.Main, 1.08)
+	PlaySfx(SndTap)
 	if not KeyAuth.RunningTimer then
 		KeyAuth.RunningTimer = true
 		KeyAuth.Elapsed = 0
@@ -2558,7 +2412,7 @@ end)
 PinInput:GetPropertyChangedSignal("Text"):Connect(TryCompleteKey)
 
 ValidateBtn.MouseButton1Click:Connect(function()
-	AnimButtonTap(ValidateBtn, PinkTheme.Hot, 1.1)
+	PlaySfx(SndTap)
 	TryCompleteKey()
 	local kClean = string.upper(string.gsub(KeyAutoBox.Text, "%s+", ""))
 	local pinClean = string.gsub(PinInput.Text, "%s+", "")
@@ -2588,7 +2442,7 @@ ValidateBtn.MouseButton1Click:Connect(function()
 		KeyAuth.Burned[kClean] = true
 		local expTs = os.time() + KEY_DURATION_SEC
 		SaveKeyExpiry(expTs)
-		PlaySfx(SndOk, 1.12)
+		PlaySfx(SndOk)
 		ActivateHubSession(expTs, false)
 	else
 		Notify("KEY", "La Key no coincide", ColWarn, true)
@@ -2596,15 +2450,14 @@ ValidateBtn.MouseButton1Click:Connect(function()
 end)
 
 CloseBtn.MouseButton1Click:Connect(function()
-	AnimButtonTap(CloseBtn, ColWarn, 0.94)
+	PlaySfx(SndPing)
 	if not KeyAuth.Unlocked then return end
 	Notify("KNY_HUB V1.5", "GRACIAS POR USAR KNY_HUB V1.5", PinkTheme.Accent)
-	SlideOpenFrame(ExitPrompt, ExitPromptPos, 0.2)
+	ExitPrompt.Visible = true
 end)
 
 ExitYesBtn.MouseButton1Click:Connect(function()
-	AnimButtonTap(ExitYesBtn, PinkTheme.RoseSoft, 0.92)
-	PlaySfx(SndClose, 0.92)
+	PlaySfx(SndTap)
 	State.InfJump = false
 	State.Bhop = false
 	State.LowGrav = false
@@ -2624,37 +2477,30 @@ ExitYesBtn.MouseButton1Click:Connect(function()
 	if Camera then Camera.FieldOfView = 70 end
 	local h = Hum()
 	if h then h.PlatformStand = false end
-	task.wait(0.14)
 	ScreenGui:Destroy()
 end)
 
 ExitNoBtn.MouseButton1Click:Connect(function()
-	AnimButtonTap(ExitNoBtn, ColOk, 1.08)
-	SlideCloseFrame(ExitPrompt, ExitPromptPos, 0.16, function()
-		Notify("KNY_HUB V1.5", "Script abierto • Seguimos activos", ColOk)
-	end)
+	PlaySfx(SndOk)
+	ExitPrompt.Visible = false
+	Notify("KNY_HUB V1.5", "Script abierto • Seguimos activos", ColOk)
 end)
 
 MinBtn.MouseButton1Click:Connect(function()
-	AnimButtonTap(MinBtn, ColOk, 0.98)
+	PlaySfx(SndTap)
 	if not KeyAuth.Unlocked then return end
-	SlideCloseFrame(Win, WinPos, 0.18, function()
-		FloatMain.Visible = true
-	end)
+	Win.Visible = false
+	FloatMain.Visible = true
 end)
 
 FloatMain.MouseButton1Click:Connect(function()
-	AnimButtonTap(FloatMain, PinkTheme.Main, 1.06)
+	PlaySfx(SndTap)
 	if not KeyAuth.Unlocked then return end
-	if Win.Visible then
-		SlideCloseFrame(Win, WinPos, 0.18)
-	else
-		SlideOpenFrame(Win, WinPos, 0.22)
-	end
+	Win.Visible = not Win.Visible
 end)
 
 FloatAim.MouseButton1Click:Connect(function()
-	AnimButtonTap(FloatAim, PinkTheme.Main, 1.08)
+	PlaySfx(SndTap)
 	if not KeyAuth.Unlocked then return end
 	State.Aim = not State.Aim
 	FloatAim.Text = State.Aim and "MIRA: ON" or "MIRA: OFF"
@@ -2680,9 +2526,8 @@ UserInputService.InputBegan:Connect(function(inp, gp)
 			local hit = Workspace:Raycast(ray.Origin, ray.Direction * 240)
 			if hit then
 				local dist = (hit.Position - r.Position).Magnitude
-				local maxTp = BypassMaxTpDist()
-				if dist > maxTp then
-					Notify("BYPASS " .. State.BypassLevel, "Click TP limitado a " .. maxTp .. " studs", ColWarn, true)
+				if State.AntiBanStrict and dist > 110 then
+					Notify("ANTI-BAN", "Click TP limitado a 110 studs en modo seguro", ColWarn, true)
 					return
 				end
 				r.AssemblyLinearVelocity = Vector3.zero
@@ -2733,7 +2578,7 @@ task.spawn(function()
 				ExpireKeySession()
 			else
 				local fmt = FormatHMS(rem)
-				local tagMode = State.DuelMode and ("DUELOS • " .. State.BypassLevel) or ("BYPASS " .. State.BypassLevel)
+				local tagMode = State.DuelMode and "DUELOS" or "ANTI-BAN"
 				WinSub.Text = "Key: " .. fmt .. " • " .. CurLang.code .. " • " .. tagMode
 				KeyTimerBtn.Text = "Tiempo restante: " .. fmt
 			end
@@ -2753,7 +2598,7 @@ task.spawn(function()
 					vim:SendMouseButtonEvent(center.X, center.Y, 0, false, game, 1)
 				end
 			end)
-			task.wait(State.BypassLevel == "SUPER" and 0.22 or 0.13)
+			task.wait(State.AntiBanStrict and 0.22 or 0.14)
 		else
 			task.wait(0.25)
 		end
@@ -2820,7 +2665,6 @@ RunService.RenderStepped:Connect(function(dt)
 
 		if bp >= 1 then
 			bannerDone = true
-			PlaySfx(SndOpen, 1.04)
 			UpdateBanner:Destroy()
 			LoadScreen.Visible = true
 		end
@@ -2855,20 +2699,20 @@ RunService.RenderStepped:Connect(function(dt)
 		if p < 0.35 then
 			LStatus.Text = "Cargando rosas V1.5 y nuevo tema rosa..."
 		elseif p < 0.7 then
-			LStatus.Text = "Activando bypass seguro, sonidos y transiciones..."
+			LStatus.Text = "Activando escudo anti-ban y modo duelos..."
 		else
 			LStatus.Text = "Preparando KNY_HUB V1.5..."
 		end
 
 		if p >= 1 then
 			loadDone = true
-			PlaySfx(SndOk, 1.08)
+			PlaySfx(SndOk)
 			LoadScreen:Destroy()
 			local savedExp = ReadSavedExpiry()
 			if savedExp then
 				ActivateHubSession(savedExp, true)
 			else
-				SlideOpenFrame(KeyPanel, KeyPanelPos, 0.22)
+				KeyPanel.Visible = true
 				Notify("KNY_HUB V1.5", "100 toques en <45s + PIN: " .. KeyAuth.PinCode, ColPin)
 			end
 		end
@@ -2940,4 +2784,3 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 end)
- 
